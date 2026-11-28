@@ -1,0 +1,10 @@
+'use strict';
+const byId=id=>document.getElementById(id);
+const grid=byId('catalog'),search=byId('search'),category=byId('category'),dialog=byId('preview');
+let commands=[];
+const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function element(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+const observer='IntersectionObserver' in window?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){e.target.classList.add('reveal');observer.unobserve(e.target);}}):null;
+function render(){observer?.disconnect();grid.replaceChildren();const q=normalize(search.value.trim());const shown=commands.filter(c=>(!category.value||c.category===category.value)&&normalize([c.name,c.description,c.example,...c.aliases].join(' ')).includes(q));byId('stats').textContent=commands.length+' comandos auditados • '+new Set(commands.map(c=>c.category)).size+' categorias • 0 disponíveis para execução • '+shown.length+' resultados';for(const c of shown){const card=element('article',undefined,'command-card');card.append(element('small',c.category),element('h2','.'+c.name),element('p',c.description),element('code',c.example),element('small','Execução web em desenvolvimento'));if(c.aliases.length)card.append(element('p','Aliases: '+c.aliases.join(', ')));const btn=element('button','Ver prévia do chat','button button--outline');btn.type='button';btn.addEventListener('click',()=>{byId('draft').value=c.example;byId('syntax').textContent='Exemplo de utilização: '+c.example;dialog.showModal();});card.append(btn);grid.append(card);observer?.observe(card);}if(!shown.length)grid.append(element('p','Nenhum comando encontrado.'));}
+search.addEventListener('input',render);category.addEventListener('change',render);byId('close').addEventListener('click',()=>dialog.close());
+fetch('catalog.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{commands=data;for(const c of new Set(commands.map(x=>x.category)))category.append(new Option(c,c));render();}).catch(()=>{grid.textContent='Não foi possível carregar o catálogo.';});

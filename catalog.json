@@ -1,0 +1,114 @@
+[
+  {
+    "name": "ping",
+    "category": "Utilidades",
+    "description": "Mede o tempo de resposta do bot.",
+    "example": ".ping",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/ping.js",
+    "availability": "IN_DEVELOPMENT"
+  },
+  {
+    "name": "cep",
+    "category": "Utilidades",
+    "description": "Consulta endereço pelo CEP.",
+    "example": ".cep 09921000",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/cep.js",
+    "availability": "IN_DEVELOPMENT"
+  },
+  {
+    "name": "ddd",
+    "category": "Utilidades",
+    "description": "Consulta cidades de um DDD.",
+    "example": ".ddd 11",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/ddd.js",
+    "availability": "IN_DEVELOPMENT"
+  },
+  {
+    "name": "clima",
+    "category": "Utilidades",
+    "description": "Consulta clima por cidade.",
+    "example": ".clima Diadema",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/clima.js",
+    "availability": "IN_DEVELOPMENT"
+  },
+  {
+    "name": "cotacao",
+    "category": "Utilidades",
+    "description": "Consulta cotação em reais.",
+    "example": ".cotacao USD",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/cotacao.js",
+    "availability": "IN_DEVELOPMENT"
+  },
+  {
+    "name": "dicionario",
+    "category": "Produtividade",
+    "description": "Consulta definições no Wikcionário.",
+    "example": ".dicionario escola",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/dicionario.js",
+    "availability": "IN_DEVELOPMENT"
+  },
+  {
+    "name": "traduzir",
+    "category": "Produtividade",
+    "description": "Traduz texto via LibreTranslate.",
+    "example": ".traduzir pt en | Olá",
+    "aliases": [
+      "tradutor"
+    ],
+    "source": "hiyuki/plugins/cmds-aleatorios/traduzir.js",
+    "availability": "IN_DEVELOPMENT"
+  },
+  {
+    "name": "pesquisar",
+    "category": "Produtividade",
+    "description": "Pesquisa na Wikipédia.",
+    "example": ".pesquisar astronomia",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/pesquisar.js",
+    "availability": "IN_DEVELOPMENT"
+  },
+  {
+    "name": "oraculo",
+    "category": "Diversão",
+    "description": "Respostas humorísticas aleatórias.",
+    "example": ".oraculo Vai chover?",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/oraculo.js",
+    "availability": "IN_DEVELOPMENT"
+  },
+  {
+    "name": "desculpa",
+    "category": "Diversão",
+    "description": "Gera desculpas absurdas.",
+    "example": ".desculpa",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/desculpa.js",
+    "availability": "IN_DEVELOPMENT"
+  },
+  {
+    "name": "pergunta",
+    "category": "Diversão",
+    "description": "Inicia uma conversa com uma pergunta.",
+    "example": ".pergunta",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/pergunta.js",
+    "availability": "IN_DEVELOPMENT"
+  },
+  {
+    "name": "provavel",
+    "category": "Diversão",
+    "description": "Sorteia uma probabilidade por diversão.",
+    "example": ".provavel Vou ganhar?",
+    "aliases": [
+      "provável"
+    ],
+    "source": "hiyuki/plugins/cmds-aleatorios/provavel.js",
+    "availability": "IN_DEVELOPMENT"
+  }
+]
