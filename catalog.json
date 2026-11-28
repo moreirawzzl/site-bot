@@ -110,5 +110,975 @@
     ],
     "source": "hiyuki/plugins/cmds-aleatorios/provavel.js",
     "availability": "IN_DEVELOPMENT"
+  },
+  {
+    "name": "addpontocorno",
+    "category": "Administração",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".addpontocorno",
+    "aliases": [],
+    "source": "hiyuki/plugins/admin/addpontocorno.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "admin",
+    "category": "Administração",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".admin",
+    "aliases": [],
+    "source": "hiyuki/plugins/admin/admin.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "antiflood",
+    "category": "Administração",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".antiflood",
+    "aliases": [],
+    "source": "hiyuki/plugins/admin/antiflood.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "antilink",
+    "category": "Administração",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".antilink",
+    "aliases": [],
+    "source": "hiyuki/plugins/admin/antilink.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "apagar",
+    "category": "Administração",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".apagar",
+    "aliases": [],
+    "source": "hiyuki/plugins/admin/apagar.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "ban",
+    "category": "Administração",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".ban",
+    "aliases": [],
+    "source": "hiyuki/plugins/admin/ban.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "bemvindo",
+    "category": "Administração",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".bemvindo",
+    "aliases": [],
+    "source": "hiyuki/plugins/admin/bemvindo.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "grupo",
+    "category": "Administração",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".grupo",
+    "aliases": [],
+    "source": "hiyuki/plugins/admin/grupo.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "marcar",
+    "category": "Administração",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".marcar",
+    "aliases": [],
+    "source": "hiyuki/plugins/admin/marcar.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "promover",
+    "category": "Administração",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".promover",
+    "aliases": [],
+    "source": "hiyuki/plugins/admin/promover.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "rebaixar",
+    "category": "Administração",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".rebaixar",
+    "aliases": [],
+    "source": "hiyuki/plugins/admin/rebaixar.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "sorteio",
+    "category": "Administração",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".sorteio",
+    "aliases": [],
+    "source": "hiyuki/plugins/admin/sorteio.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "apostarauravelha",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".apostarauravelha",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/apostarauravelha.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "caos",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".caos",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/caos.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "corno",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".corno",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/corno.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "extrairpdf",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".extrairpdf",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/extrairpdf.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "figfrase",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".figfrase",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/figfrase.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "gerarlink",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".gerarlink",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/gerarlink.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "info",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".info",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/info.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "lembrete",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".lembrete",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/lembrete.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "lerqrcode",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".lerqrcode",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/lerqrcode.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "letra",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".letra",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/letra.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "menu",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".menu",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/menu.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "mp4",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".mp4",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/mp4.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "noticias",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".noticias",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/noticias.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "pdf",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".pdf",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/pdf.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "perfil",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".perfil",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/perfil.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "pontos",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".pontos",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/pontos.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "qrcode",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".qrcode",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/qrcode.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "rankcorno",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".rankcorno",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/rankcorno.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "ranking",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".ranking",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/ranking.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "regras",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".regras",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/regras.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "resumiraudio",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".resumiraudio",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/resumiraudio.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "resumo",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".resumo",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/resumo.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "sticker",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".sticker",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/sticker.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "togif",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".togif",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/togif.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "toimg",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".toimg",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/toimg.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "traduziraudio",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".traduziraudio",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/traduziraudio.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "transcrever",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".transcrever",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/transcrever.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "tribunal",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".tribunal",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/tribunal.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "velha",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".velha",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/velha.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "versao",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".versao",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/versao.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "youtube",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".youtube",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/youtube.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "zip",
+    "category": "Outros comandos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".zip",
+    "aliases": [],
+    "source": "hiyuki/plugins/cmds-aleatorios/zip.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "addaura",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".addaura",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/addaura.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "addpontos",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".addpontos",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/addpontos.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "agendar",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".agendar",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/agendar.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "atualizar",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".atualizar",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/atualizar.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "botdesligar",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".botdesligar",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/botdesligar.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "botligar",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".botligar",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/botligar.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "dependencias",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".dependencias",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/dependencias.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "distribuiraura",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".distribuiraura",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/distribuiraura.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "get",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".get",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/get.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "limpar",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".limpar",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/limpar.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "limparmidias",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".limparmidias",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/limparmidias.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "limparpedidos",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".limparpedidos",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/limparpedidos.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "logs",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".logs",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/logs.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "premium",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".premium",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/premium.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "reiniciar",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".reiniciar",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/reiniciar.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "resenha",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".resenha",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/resenha.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "rmcmd",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".rmcmd",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/rmcmd.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "rncmd",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".rncmd",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/rncmd.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "sair",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".sair",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/sair.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "setprefix",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".setprefix",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/setprefix.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "setprefixgp",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".setprefixgp",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/setprefixgp.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "tiraraura",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".tiraraura",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/tiraraura.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "tirarpontos",
+    "category": "Proprietário",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".tirarpontos",
+    "aliases": [],
+    "source": "hiyuki/plugins/dono/tirarpontos.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "menuadmin",
+    "category": "Menus",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".menuadmin",
+    "aliases": [],
+    "source": "hiyuki/plugins/menu/menuadmin.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "menucmds-aleatorios",
+    "category": "Menus",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".menucmds-aleatorios",
+    "aliases": [],
+    "source": "hiyuki/plugins/menu/menucmds-aleatorios.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "menudono",
+    "category": "Menus",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".menudono",
+    "aliases": [],
+    "source": "hiyuki/plugins/menu/menudono.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "menudownloads",
+    "category": "Menus",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".menudownloads",
+    "aliases": [],
+    "source": "hiyuki/plugins/menu/menudownloads.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "menuefeitos",
+    "category": "Menus",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".menuefeitos",
+    "aliases": [],
+    "source": "hiyuki/plugins/menu/menuefeitos.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "menuinteligencia-ia",
+    "category": "Menus",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".menuinteligencia-ia",
+    "aliases": [],
+    "source": "hiyuki/plugins/menu/menuinteligencia-ia.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "menumidias",
+    "category": "Menus",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".menumidias",
+    "aliases": [],
+    "source": "hiyuki/plugins/menu/menumidias.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "menupremium",
+    "category": "Menus",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".menupremium",
+    "aliases": [],
+    "source": "hiyuki/plugins/menu/menupremium.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "menuresenha",
+    "category": "Menus",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".menuresenha",
+    "aliases": [],
+    "source": "hiyuki/plugins/menu/menuresenha.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "menurpg",
+    "category": "Menus",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".menurpg",
+    "aliases": [],
+    "source": "hiyuki/plugins/menu/menurpg.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "ocr",
+    "category": "Mídias",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".ocr",
+    "aliases": [],
+    "source": "hiyuki/plugins/midias/ocr.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "removerfundo",
+    "category": "Mídias",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".removerfundo",
+    "aliases": [],
+    "source": "hiyuki/plugins/midias/removerfundo.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "roubar",
+    "category": "Mídias",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".roubar",
+    "aliases": [],
+    "source": "hiyuki/plugins/midias/roubar.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "tomp3",
+    "category": "Mídias",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".tomp3",
+    "aliases": [],
+    "source": "hiyuki/plugins/midias/tomp3.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "Kleber",
+    "category": "Premium",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".Kleber",
+    "aliases": [],
+    "source": "hiyuki/plugins/premium/Kleber.js",
+    "availability": "RESTRICTED",
+    "verified": false
+  },
+  {
+    "name": "anagrama",
+    "category": "Diversão e jogos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".anagrama",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/anagrama.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "brincadeira",
+    "category": "Diversão e jogos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".brincadeira",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/brincadeira.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "casal",
+    "category": "Diversão e jogos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".casal",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/casal.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "daily",
+    "category": "Diversão e jogos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".daily",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/daily.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "desafio",
+    "category": "Diversão e jogos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".desafio",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/desafio.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "forca",
+    "category": "Diversão e jogos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".forca",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/forca.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "novaaura",
+    "category": "Diversão e jogos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".novaaura",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/novaaura.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "novocasal",
+    "category": "Diversão e jogos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".novocasal",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/novocasal.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "quemprovavel",
+    "category": "Diversão e jogos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".quemprovavel",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/quemprovavel.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "quiz",
+    "category": "Diversão e jogos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".quiz",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/quiz.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "rankaura",
+    "category": "Diversão e jogos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".rankaura",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/rankaura.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "rankgrupo",
+    "category": "Diversão e jogos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".rankgrupo",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/rankgrupo.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "roubaraura",
+    "category": "Diversão e jogos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".roubaraura",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/roubaraura.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "ship",
+    "category": "Diversão e jogos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".ship",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/ship.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
+  },
+  {
+    "name": "verdade",
+    "category": "Diversão e jogos",
+    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "example": ".verdade",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/verdade.js",
+    "availability": "IN_DEVELOPMENT",
+    "verified": false
   }
 ]
