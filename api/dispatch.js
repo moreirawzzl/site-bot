@@ -1,0 +1,1 @@
+export default async function(req,res){try{const {handle}=await import('../server.mjs');return await handle(req,res);}catch(e){console.error('Backend initialization failed:',e?.code||e?.name);res.statusCode=503;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({error:'Backend indisponível. Confira as variáveis de ambiente.'}));}}

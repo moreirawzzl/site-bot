@@ -17,7 +17,7 @@ const fail=(status,message)=>Object.assign(Error(message),{status});
 const tokenFrom=req=>req.headers.cookie?.match(/(?:^|;\s*)paneleiro_session=([a-f0-9]{64})(?:;|$)/)?.[1];
 async function user(req){const t=tokenFrom(req);if(!t)return null;const {rows}=await db.query('SELECT u.id,u.username,u.verified_at,u.quota FROM web_users u JOIN web_sessions s ON s.user_id=u.id WHERE s.token_hash=$1 AND s.expires_at>now()',[hash(t)]);return rows[0]||null;}
 async function rate(key,max,seconds){const {rows}=await db.query("INSERT INTO web_rate(key,hits,expires_at) VALUES($1,1,now()+$2*interval '1 second') ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN web_rate.expires_at<=now() THEN 1 ELSE web_rate.hits+1 END, expires_at=CASE WHEN web_rate.expires_at<=now() THEN excluded.expires_at ELSE web_rate.expires_at END RETURNING hits",[mac(key),seconds]);if(rows[0].hits>max)throw fail(429,'Muitas tentativas. Aguarde.');}
-async function body(req){if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))throw fail(415,'Use JSON.');let size=0;const chunks=[];for await(const c of req){size+=c.length;if(size>8192)throw fail(413,'Mensagem muito grande.');chunks.push(c);}try{const x=JSON.parse(Buffer.concat(chunks).toString());if(!x||typeof x!=='object'||Array.isArray(x))throw Error();return x;}catch{throw fail(400,'JSON inválido.');}}
+async function body(req){if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))throw fail(415,'Use JSON.');if(req.body!==undefined){const raw=Buffer.isBuffer(req.body)?req.body.toString():typeof req.body==='string'?req.body:JSON.stringify(req.body);if(Buffer.byteLength(raw)>8192)throw fail(413,'Mensagem muito grande.');try{const x=JSON.parse(raw);if(!x||typeof x!=='object'||Array.isArray(x))throw Error();return x;}catch{throw fail(400,'JSON inválido.');}}let size=0;const chunks=[];for await(const c of req){size+=c.length;if(size>8192)throw fail(413,'Mensagem muito grande.');chunks.push(c);}try{const x=JSON.parse(Buffer.concat(chunks).toString());if(!x||typeof x!=='object'||Array.isArray(x))throw Error();return x;}catch{throw fail(400,'JSON inválido.');}}
 const emailOf=x=>typeof x==='string'?x.trim().toLowerCase():'';
 const validEmail=x=>x.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x);
 const validPassword=x=>typeof x==='string'&&x.length>=12&&Buffer.byteLength(x)<=72&&/[a-z]/.test(x)&&/[A-Z]/.test(x)&&/\d/.test(x);
@@ -35,7 +35,7 @@ async function googleCallback(req,res,url){const state=url.searchParams.get('sta
 const dummy=await bcrypt.hash(randomBytes(32).toString('hex'),12);
 const staticFiles=new Map([['/','index.html'],['/index.html','index.html'],['/converse','converse.html'],['/converse.html','converse.html'],['/styles.css','styles.css'],['/script.js','script.js'],['/theme.js','theme.js'],['/converse.css','converse.css'],['/converse.js','converse.js'],['/catalog.json','catalog.json'],['/assets/favicon.svg','assets/favicon.svg'],['/assets/logo-horizontal-escuro.svg','assets/logo-horizontal-escuro.svg'],['/assets/logo-horizontal-claro.svg','assets/logo-horizontal-claro.svg'],['/assets/paneleiro-banner.svg','assets/paneleiro-banner.svg']]);
 const mime={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',json:'application/json',svg:'image/svg+xml'};
-const server=http.createServer(async(req,res)=>{
+export async function handle(req,res){
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
  const reply=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
  try{
@@ -97,7 +97,11 @@ const server=http.createServer(async(req,res)=>{
  }
  return reply(404,{error:'Não encontrado.'});
  }catch(e){if(!res.headersSent)reply(e.status||500,{error:e.status?e.message:'Erro interno. Tente novamente.'});else res.end();}
-});
-server.requestTimeout=25000;server.headersTimeout=10000;
-await db.query(await readFile(new URL('db/001.sql',import.meta.url),'utf8'));
-server.listen(Number(process.env.PORT||3002),origin.protocol==='http:'?'127.0.0.1':'0.0.0.0',()=>console.log('BOT Paneleiro: '+APP_ORIGIN));
+}
+if(!process.env.VERCEL){
+ const server=http.createServer(handle);
+ server.requestTimeout=25000;server.headersTimeout=10000;
+ await db.query(await readFile(new URL('db/001.sql',import.meta.url),'utf8'));
+ server.listen(Number(process.env.PORT||3002),origin.protocol==='http:'?'127.0.0.1':'0.0.0.0',()=>console.log('BOT Paneleiro: '+APP_ORIGIN));
+}
+
