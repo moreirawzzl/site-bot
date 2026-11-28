@@ -21,7 +21,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
-    <script src="script.js" defer></script>
+    <script src="theme.js"></script><script src="script.js" defer></script>
   </head>
   <body>
     <div class="page-glow page-glow--top" aria-hidden="true"></div>
@@ -47,11 +47,11 @@
 
       <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
         <a href="#recursos">Recursos</a>
-        <a href="converse.html">Converse com o Bot</a>
+        <a href="converse.html" data-test-robot>Testar o robô</a>
         <a href="#como-funciona">Como funciona</a>
-        <a href="#opcoes">Aluguel ou compra</a>
+        <a href="#opcoes">Opções do bot</a>
       </nav>
-      <a class="button button--small button--outline header-cta" href="#contato">Vamos conversar <span aria-hidden="true">↗</span></a>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Alternar tema" title="Alternar tema">☀</button><a class="button button--small button--outline header-cta" href="converse.html" data-test-robot>Testar o robô <span aria-hidden="true">↗</span></a>
     </header>
 
     <main>
@@ -173,17 +173,17 @@
         <div class="offer-grid">
           <article class="offer-card">
             <div class="offer-heading"><span class="offer-icon">↻</span><span class="offer-kicker">USO POR UM PERÍODO</span></div>
-            <h3>Aluguel</h3>
+            <h3>Coloque o bot no seu grupo</h3>
             <p>Use o BOT Paneleiro por um período combinado, com condições alinhadas ao que você precisa.</p>
             <div class="price-line"><span>Investimento</span><strong data-price="rent">A combinar</strong></div>
-            <a class="button button--offer" href="#contato" data-interest="aluguel">Tenho interesse em alugar <span aria-hidden="true">↗</span></a>
+            <a class="button button--offer" href="#contato" data-interest="aluguel">Coloque o bot no seu grupo <span aria-hidden="true">↗</span></a>
           </article>
           <article class="offer-card offer-card--featured">
             <div class="offer-heading"><span class="offer-icon">✦</span><span class="offer-kicker">AQUISIÇÃO DO PROJETO</span></div>
-            <h3>Compra</h3>
+            <h3>Obtenha o arquivo do bot</h3>
             <p>Converse sobre a aquisição do projeto e alinhe os detalhes, o escopo e as condições.</p>
             <div class="price-line"><span>Investimento</span><strong data-price="buy">A combinar</strong></div>
-            <a class="button button--primary" href="#contato" data-interest="compra">Tenho interesse em comprar <span aria-hidden="true">↗</span></a>
+            <a class="button button--primary" href="#contato" data-interest="compra">Obtenha o arquivo do bot <span aria-hidden="true">↗</span></a>
             <div class="featured-spark" aria-hidden="true">✳</div>
           </article>
         </div>
@@ -233,8 +233,8 @@
             <input id="name" name="name" type="text" placeholder="Seu nome" autocomplete="name" required />
             <label for="interest">O que você quer conhecer?</label>
             <select id="interest" name="interest">
-              <option value="aluguel">Aluguel</option>
-              <option value="compra">Compra</option>
+              <option value="aluguel">Coloque o bot no seu grupo</option>
+              <option value="compra">Obtenha o arquivo do bot</option>
               <option value="duvida">Ainda estou explorando</option>
             </select>
             <label for="message">Uma mensagem (opcional)</label>
@@ -254,5 +254,5 @@
       <p>Uma conversa de cada vez. <span>© <span id="year"></span> BOT Paneleiro</span></p>
       <a class="back-top" href="#inicio">Voltar ao topo <span aria-hidden="true">↑</span></a>
     </footer>
-  </body>
+  <dialog id="robot-login" class="robot-login" aria-labelledby="robot-title"><button type="button" id="robot-close" class="robot-close" aria-label="Fechar">×</button><img src="assets/favicon.svg" width="58" height="58" alt=""><h2 id="robot-title">Bem-vindo ao Paneleiro</h2><p>Entre na sua conta para testar o robô.</p><form id="robot-form"><label for="robot-email">E-mail</label><input id="robot-email" name="email" type="email" autocomplete="email" required><label for="robot-password">Senha</label><input id="robot-password" name="password" type="password" autocomplete="current-password" required><button class="button button--primary" type="submit">Continuar</button></form><p id="robot-status" role="status"></p><a class="robot-register" href="converse.html?register=1">Ainda não tem conta? Cadastre-se</a></dialog></body>
 </html>

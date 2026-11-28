@@ -12,7 +12,7 @@ const origin=new URL(APP_ORIGIN);if(origin.origin!==APP_ORIGIN||!['http:','https
 const db=new pg.Pool({connectionString:DATABASE_URL,max:8,connectionTimeoutMillis:5000,statement_timeout:5000});
 const mail=nodemailer.createTransport({host:SMTP_HOST,port:Number(process.env.SMTP_PORT||587),secure:Number(process.env.SMTP_PORT)===465,requireTLS:Number(process.env.SMTP_PORT)!==465,auth:{user:SMTP_USER,pass:SMTP_PASS},connectionTimeout:10000,socketTimeout:15000});
 const hash=x=>createHash('sha256').update(x).digest('hex'),mac=x=>createHmac('sha256',APP_SECRET).update(x).digest('hex');
-const cookie=(token,max=86400)=>'paneleiro_session='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+max+(origin.protocol==='https:'?'; Secure':'');
+const cookie=(token,max=2592000)=>'paneleiro_session='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+max+(origin.protocol==='https:'?'; Secure':'');
 const fail=(status,message)=>Object.assign(Error(message),{status});
 const tokenFrom=req=>req.headers.cookie?.match(/(?:^|;\s*)paneleiro_session=([a-f0-9]{64})(?:;|$)/)?.[1];
 async function user(req){const t=tokenFrom(req);if(!t)return null;const {rows}=await db.query('SELECT u.id,u.username,u.verified_at,u.quota FROM web_users u JOIN web_sessions s ON s.user_id=u.id WHERE s.token_hash=$1 AND s.expires_at>now()',[hash(t)]);return rows[0]||null;}
@@ -24,7 +24,7 @@ const validPassword=x=>typeof x==='string'&&x.length>=12&&Buffer.byteLength(x)<=
 async function tx(fn){const c=await db.connect();try{await c.query('BEGIN');const x=await fn(c);await c.query('COMMIT');return x;}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}}
 async function sendCode(id,email){const code=String(randomInt(100000,1000000));const result=await db.query("INSERT INTO web_codes(user_id,digest,expires_at) VALUES($1,$2,now()+interval '10 minutes') ON CONFLICT(user_id) DO UPDATE SET digest=excluded.digest,expires_at=excluded.expires_at,attempts=0,created_at=now() WHERE web_codes.created_at<now()-interval '60 seconds' RETURNING user_id",[id,mac(id+':'+code)]);if(!result.rowCount)return;try{await mail.sendMail({from:SMTP_FROM,to:email,subject:'BOT Paneleiro — confirme seu e-mail',text:'Seu código de confirmação: '+code+'. Válido por 10 minutos. Não compartilhe.'});}catch{await db.query('DELETE FROM web_codes WHERE user_id=$1 AND digest=$2',[id,mac(id+':'+code)]);throw fail(503,'Envio temporariamente indisponível.');}}
 const dummy=await bcrypt.hash(randomBytes(32).toString('hex'),12);
-const staticFiles=new Map([['/','index.html'],['/index.html','index.html'],['/converse','converse.html'],['/converse.html','converse.html'],['/styles.css','styles.css'],['/script.js','script.js'],['/converse.css','converse.css'],['/converse.js','converse.js'],['/catalog.json','catalog.json'],['/assets/favicon.svg','assets/favicon.svg'],['/assets/paneleiro-banner.svg','assets/paneleiro-banner.svg']]);
+const staticFiles=new Map([['/','index.html'],['/index.html','index.html'],['/converse','converse.html'],['/converse.html','converse.html'],['/styles.css','styles.css'],['/script.js','script.js'],['/theme.js','theme.js'],['/converse.css','converse.css'],['/converse.js','converse.js'],['/catalog.json','catalog.json'],['/assets/favicon.svg','assets/favicon.svg'],['/assets/paneleiro-banner.svg','assets/paneleiro-banner.svg']]);
 const mime={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',json:'application/json',svg:'image/svg+xml'};
 const server=http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
@@ -50,7 +50,7 @@ const server=http.createServer(async(req,res)=>{
  const {rows}=await db.query('SELECT id,password_hash FROM web_users WHERE email=$1',[email]);const u=rows[0];
  const pw=typeof x.password==='string'&&Buffer.byteLength(x.password)<=72?x.password:'';
  if(!await bcrypt.compare(pw,u?.password_hash||dummy)||!u)throw fail(401,'Credenciais inválidas.');
- const token=randomBytes(32).toString('hex');await db.query("INSERT INTO web_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '1 day')",[hash(token),u.id]);res.setHeader('Set-Cookie',cookie(token));return reply(200,{ok:true});
+ const token=randomBytes(32).toString('hex');await db.query("INSERT INTO web_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '30 days')",[hash(token),u.id]);res.setHeader('Set-Cookie',cookie(token));return reply(200,{ok:true});
  }
  const u=await user(req);if(!u)throw fail(401,'Entre na sua conta.');
  if(path==='/api/logout'){await db.query('DELETE FROM web_sessions WHERE token_hash=$1',[hash(tokenFrom(req))]);res.setHeader('Set-Cookie',cookie('',0));return reply(200,{ok:true});}

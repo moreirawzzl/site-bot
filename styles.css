@@ -313,3 +313,21 @@ h1 span, .section-intro h2 span, .faq-heading h2 span { color: var(--violet); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.theme-toggle{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:22px;cursor:pointer}
+.robot-login{position:fixed;inset:0;margin:auto;width:min(92vw,500px);max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:30px;background:var(--surface);color:var(--ink);padding:42px;box-shadow:0 30px 100px #0006;text-align:center}
+.robot-login[open]{animation:robot-in .23s ease-out}.robot-login::backdrop{background:#0009;backdrop-filter:blur(5px)}
+.robot-login h2{font-size:30px;letter-spacing:-.04em;margin:18px 0 10px}.robot-login p{color:var(--muted);line-height:1.5;font-size:15px}
+.robot-close{position:absolute;right:16px;top:12px;background:none;border:0;color:var(--ink);font-size:30px;cursor:pointer}
+#robot-form{display:grid;gap:10px;text-align:left;margin-top:25px}#robot-form label{font-size:14px}#robot-form input{width:100%;min-height:54px;border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--bg-soft);color:var(--ink);font-size:16px}#robot-form .button{margin-top:12px;font-size:16px}#robot-status{min-height:20px;margin:12px 0}.robot-register{color:var(--violet);font-size:14px;text-decoration:underline}
+@keyframes robot-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+:root[data-theme=light]{color-scheme:light;--bg:#f8f8fa;--bg-soft:#fff;--surface:#fff;--surface-light:#eeeef2;--ink:#202027;--muted:#5d5b69;--subtle:#666471;--line:#25253524;--violet:#6546bb;--violet-bright:#6245b1;--lime:#b4e65c;--pink:#a92e68}
+[data-theme=light] :is(.main-nav,.hero-lede,.eyebrow,.feature-card p,.offer-card>p,.faq-item>p,.faq-item summary,.contact-copy p,.brand-copy small,.section-intro>p,.faq-heading p,.offer-footnote,.contact-form label,.site-footer p,.text-link,.signal-strip,.hero-note,.step-item p){color:var(--muted)}
+[data-theme=light] :is(.feature-card,.offer-card,.contact-card,.main-nav.is-open){background:var(--surface);border-color:var(--line)}
+[data-theme=light] .offer-card--featured{background:#f2edff}
+[data-theme=light] :is(.contact-form input,.contact-form select,.contact-form textarea){background:var(--bg-soft);color:var(--ink);border-color:var(--line)}
+[data-theme=light] .button--outline{border-color:var(--line);color:var(--ink)}
+[data-theme=light] .site-header{border-color:var(--line)}
+[data-theme=light] .chat-window{color:#f4f2fa}
+@media(max-width:700px){.robot-login{padding:32px 23px}.site-header .theme-toggle{width:36px;height:36px}.workspace-page .site-header .brand{min-width:0}}
+@media(prefers-reduced-motion:reduce){.robot-login[open]{animation:none}}

@@ -83,3 +83,9 @@ document.querySelector("#year").textContent = new Date().getFullYear();
 // Preselect the offer chosen from the chat quota notice.
 const initialInterest=new URLSearchParams(window.location.search).get('interest');
 if(['compra','aluguel'].includes(initialInterest)){const select=document.querySelector('#interest');if(select)select.value=initialInterest;}
+
+const robotDialog=document.querySelector('#robot-login'),robotForm=document.querySelector('#robot-form'),robotStatus=document.querySelector('#robot-status');
+async function robotApi(path,body){const res=await fetch('/api/'+path,{credentials:'same-origin',cache:'no-store',...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});const result=await res.json();if(!res.ok)throw Error(result.error||'Não foi possível continuar.');return result;}
+document.querySelectorAll('[data-test-robot]').forEach(link=>link.addEventListener('click',async e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();if(!robotDialog.open)robotDialog.showModal();robotStatus.textContent='Verificando sessão…';try{const j=await robotApi('me');if(j.user){location.assign('converse.html');return;}robotStatus.textContent='';document.querySelector('#robot-email').focus();}catch{robotStatus.textContent='Servidor indisponível. Tente novamente.';}}));
+document.querySelector('#robot-close').addEventListener('click',()=>robotDialog.close());
+robotForm.addEventListener('submit',async e=>{e.preventDefault();const button=robotForm.querySelector('button');if(button.disabled)return;button.disabled=true;robotStatus.textContent='Entrando…';try{await robotApi('login',Object.fromEntries(new FormData(robotForm)));robotForm.reset();location.assign('converse.html');}catch(err){robotStatus.textContent=err.message;}finally{button.disabled=false;}});
