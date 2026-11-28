@@ -1,0 +1,17 @@
+{
+  "name": "paneleiro-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file=.env server.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "pg": "^8.13.1",
+    "bcryptjs": "^3.0.2",
+    "nodemailer": "^7.0.0"
+  }
+}
