@@ -4,7 +4,7 @@ import {randomBytes,randomInt,randomUUID,createHash,createHmac,timingSafeEqual} 
 import pg from 'pg';
 import bcrypt from 'bcryptjs';
 import nodemailer from 'nodemailer';
-import {parse,execute,supported} from './executor.mjs';
+import {parse,execute,supported,chatError} from './executor.mjs';
 const {DATABASE_URL,APP_SECRET,APP_ORIGIN,SMTP_HOST,SMTP_USER,SMTP_PASS,SMTP_FROM}=process.env;
 if(!DATABASE_URL||!APP_SECRET||!/^[a-f0-9]{64}$/i.test(APP_SECRET)||!APP_ORIGIN||!SMTP_HOST||!SMTP_USER||!SMTP_PASS||!SMTP_FROM)throw Error('Configure DATABASE_URL, APP_SECRET, APP_ORIGIN e SMTP no .env.');
 const origin=new URL(APP_ORIGIN);if(origin.origin!==APP_ORIGIN||!['http:','https:'].includes(origin.protocol)||origin.protocol==='http:'&&!['localhost','127.0.0.1'].includes(origin.hostname))throw Error('APP_ORIGIN inválida.');
@@ -31,7 +31,7 @@ const server=http.createServer(async(req,res)=>{
  try{
  const path=new URL(req.url,APP_ORIGIN).pathname;
  if(req.method==='GET'&&staticFiles.has(path)){const file=staticFiles.get(path);res.writeHead(200,{'Content-Type':mime[file.split('.').pop()]});return res.end(await readFile(new URL(file,import.meta.url)));}
- if(path==='/api/me'&&req.method==='GET'){const u=await user(req);return reply(200,{user:u?{username:u.username,verified:!!u.verified_at,remaining:u.quota}:null,supported});}
+ if(path==='/api/me'&&req.method==='GET'){await rate('me:'+ (req.socket.remoteAddress||'unknown'),60,60);const u=await user(req);return reply(200,{user:u?{username:u.username,verified:!!u.verified_at,remaining:u.quota}:null,supported});}
  if(req.method!=='POST'||!path.startsWith('/api/'))return reply(404,{error:'Não encontrado.'});
  if(req.headers.origin!==APP_ORIGIN)throw fail(403,'Origem não autorizada.');
  const ip=req.socket.remoteAddress||'unknown';await rate('ip:'+ip,100,60);const x=await body(req);
@@ -60,7 +60,7 @@ const server=http.createServer(async(req,res)=>{
  }
  if(path==='/api/execute'){
  if(!u.verified_at)throw fail(403,'Confirme seu e-mail.');await rate('exec:'+u.id,12,60);
- let cmd;try{cmd=parse(x.command);}catch(e){throw fail(400,e.message);}
+ await rate('message-cooldown:'+u.id,1,3);if(typeof x.command!=='string'||x.command.length>500||!x.command.trim())throw fail(400,'Mensagem inválida.');let cmd;try{cmd=parse(x.command);}catch(e){return reply(200,{response:chatError(x.command),remaining:u.quota});}if(['menu','info'].includes(cmd.name))return reply(200,{response:await execute(cmd),remaining:u.quota});
  if(typeof x.requestId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(x.requestId))throw fail(400,'Identificador inválido.');
  const result=await tx(async c=>{
  const {rows:[locked]}=await c.query('SELECT quota FROM web_users WHERE id=$1 FOR UPDATE',[u.id]);

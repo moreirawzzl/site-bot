@@ -6,7 +6,7 @@
     "example": ".ping",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/ping.js",
-    "availability": "IN_DEVELOPMENT"
+    "availability": "WEB_ADAPTED"
   },
   {
     "name": "cep",
@@ -15,7 +15,7 @@
     "example": ".cep 09921000",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/cep.js",
-    "availability": "IN_DEVELOPMENT"
+    "availability": "WEB_ADAPTED"
   },
   {
     "name": "ddd",
@@ -24,7 +24,7 @@
     "example": ".ddd 11",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/ddd.js",
-    "availability": "IN_DEVELOPMENT"
+    "availability": "WEB_ADAPTED"
   },
   {
     "name": "clima",
@@ -33,7 +33,7 @@
     "example": ".clima Diadema",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/clima.js",
-    "availability": "IN_DEVELOPMENT"
+    "availability": "WEB_ADAPTED"
   },
   {
     "name": "cotacao",
@@ -42,7 +42,7 @@
     "example": ".cotacao USD",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/cotacao.js",
-    "availability": "IN_DEVELOPMENT"
+    "availability": "WEB_ADAPTED"
   },
   {
     "name": "dicionario",
@@ -51,7 +51,7 @@
     "example": ".dicionario escola",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/dicionario.js",
-    "availability": "IN_DEVELOPMENT"
+    "availability": "WEB_ADAPTED"
   },
   {
     "name": "traduzir",
@@ -71,7 +71,7 @@
     "example": ".pesquisar astronomia",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/pesquisar.js",
-    "availability": "IN_DEVELOPMENT"
+    "availability": "WEB_ADAPTED"
   },
   {
     "name": "oraculo",
@@ -80,7 +80,7 @@
     "example": ".oraculo Vai chover?",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/oraculo.js",
-    "availability": "IN_DEVELOPMENT"
+    "availability": "WEB_ADAPTED"
   },
   {
     "name": "desculpa",
@@ -89,7 +89,7 @@
     "example": ".desculpa",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/desculpa.js",
-    "availability": "IN_DEVELOPMENT"
+    "availability": "WEB_ADAPTED"
   },
   {
     "name": "pergunta",
@@ -98,7 +98,7 @@
     "example": ".pergunta",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/pergunta.js",
-    "availability": "IN_DEVELOPMENT"
+    "availability": "WEB_ADAPTED"
   },
   {
     "name": "provavel",
@@ -109,7 +109,7 @@
       "provável"
     ],
     "source": "hiyuki/plugins/cmds-aleatorios/provavel.js",
-    "availability": "IN_DEVELOPMENT"
+    "availability": "WEB_ADAPTED"
   },
   {
     "name": "addpontocorno",
@@ -243,13 +243,13 @@
   },
   {
     "name": "caos",
-    "category": "Outros comandos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "category": "Diversão",
+    "description": "Sorteia um acontecimento absurdo.",
     "example": ".caos",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/caos.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "corno",
@@ -293,13 +293,17 @@
   },
   {
     "name": "info",
-    "category": "Outros comandos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
-    "example": ".info",
-    "aliases": [],
+    "category": "Utilidades",
+    "description": "Mostra detalhes de um comando.",
+    "example": ".info ping",
+    "aliases": [
+      "cmdinfo",
+      "comandoinfo",
+      "sobre"
+    ],
     "source": "hiyuki/plugins/cmds-aleatorios/info.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "lembrete",
@@ -333,13 +337,13 @@
   },
   {
     "name": "menu",
-    "category": "Outros comandos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "category": "Utilidades",
+    "description": "Menu organizado por categorias.",
     "example": ".menu",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/menu.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "mp4",
@@ -443,13 +447,15 @@
   },
   {
     "name": "resumo",
-    "category": "Outros comandos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
-    "example": ".resumo",
-    "aliases": [],
+    "category": "Produtividade",
+    "description": "Extrai os trechos principais de um texto, sem IA.",
+    "example": ".resumo Texto para resumir.",
+    "aliases": [
+      "resumir"
+    ],
     "source": "hiyuki/plugins/cmds-aleatorios/resumo.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "sticker",
