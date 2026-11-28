@@ -43,7 +43,7 @@ git clone https://github.com/mdrade/site-bot.git
 cd site-bot
 ```
 
-Depois, abra `index.html` no navegador. Para servir a pasta localmente, também é possível executar `python -m http.server 8000` e visitar `http://localhost:8000`.
+Depois, abra `index.html` no navegador. A prévia local não exige servidor nem instalação de pacotes.
 
 ## Personalizar preços e contato
 
