@@ -41,12 +41,13 @@ const server=http.createServer(async(req,res)=>{
  if(pending)return reply(409,{error:'Aguarde a execução anterior.'});
  const now=Date.now(),delay=Math.max(Math.ceil((nextMessage-now)/1000),limited('messages',10,60000));if(delay>0){res.setHeader('Retry-After',delay);return reply(429,{error:'⏳ Calma aí! Aguarde '+delay+'s.'});}nextMessage=now+3000;
  if(typeof x.command!=='string'||x.command.length>500||!x.command.trim())return reply(400,{error:'Mensagem inválida.'});
+ if(remaining<=0)return reply(403,{error:'Você utilizou todos os cinco testes.',remaining:0});
  let cmd;try{cmd=parse(x.command);}catch(e){return reply(200,{response:chatError(x.command),remaining});}
  if(typeof x.requestId!=='string'||!/^[a-f0-9-]{36}$/i.test(x.requestId))return reply(400,{error:'Identificador inválido.'});
  const prior=history.get(x.requestId);if(prior){if(prior.command!==x.command)return reply(409,{error:'Identificador já usado.'});return reply(200,{response:prior.response,remaining});}
  if(pending)return reply(409,{error:'Aguarde a execução anterior.'});
- const free=['menu','info'].includes(cmd.name);if(remaining<=0&&!free)return reply(200,{response:'🚫 Você utilizou os cinco testes. Ainda pode consultar .menu e .info.',remaining});
- pending=true;if(!free)remaining--;try{const response=await execute(cmd);history.set(x.requestId,{command:x.command,response});if(history.size>128)history.delete(history.keys().next().value);return reply(200,{response,remaining});}catch{if(!free)remaining++;return reply(503,{response:'Consulta indisponível. Nenhum teste consumido.',remaining});}finally{pending=false;}
+ if(remaining<=0)return reply(403,{error:'Você utilizou todos os cinco testes.',remaining:0});
+ pending=true;remaining--;try{const response=await execute(cmd);history.set(x.requestId,{command:x.command,response});if(history.size>128)history.delete(history.keys().next().value);return reply(200,{response,remaining});}catch{remaining++;return reply(503,{response:'Consulta indisponível. Nenhum teste consumido.',remaining});}finally{pending=false;}
  }catch{if(!res.headersSent)reply(500,{error:'Erro interno.'});else res.end();}
 });
 server.requestTimeout=25000;server.headersTimeout=10000;

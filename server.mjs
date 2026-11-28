@@ -60,7 +60,7 @@ const server=http.createServer(async(req,res)=>{
  }
  if(path==='/api/execute'){
  if(!u.verified_at)throw fail(403,'Confirme seu e-mail.');await rate('exec:'+u.id,12,60);
- await rate('message-cooldown:'+u.id,1,3);if(typeof x.command!=='string'||x.command.length>500||!x.command.trim())throw fail(400,'Mensagem inválida.');let cmd;try{cmd=parse(x.command);}catch(e){return reply(200,{response:chatError(x.command),remaining:u.quota});}if(['menu','info'].includes(cmd.name))return reply(200,{response:await execute(cmd),remaining:u.quota});
+ await rate('message-cooldown:'+u.id,1,3);if(typeof x.command!=='string'||x.command.length>500||!x.command.trim())throw fail(400,'Mensagem inválida.');if(u.quota<=0)throw fail(403,'Você utilizou todos os cinco testes.');let cmd;try{cmd=parse(x.command);}catch(e){return reply(200,{response:chatError(x.command),remaining:u.quota});}
  if(typeof x.requestId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(x.requestId))throw fail(400,'Identificador inválido.');
  const result=await tx(async c=>{
  const {rows:[locked]}=await c.query('SELECT quota FROM web_users WHERE id=$1 FOR UPDATE',[u.id]);
