@@ -79,3 +79,7 @@ interestForm?.addEventListener("submit", async (event) => {
 });
 
 document.querySelector("#year").textContent = new Date().getFullYear();
+
+// Preselect the offer chosen from the chat quota notice.
+const initialInterest=new URLSearchParams(window.location.search).get('interest');
+if(['compra','aluguel'].includes(initialInterest)){const select=document.querySelector('#interest');if(select)select.value=initialInterest;}
