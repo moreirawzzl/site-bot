@@ -1099,5 +1099,655 @@
     "source": "hiyuki/plugins/resenha/verdade.js",
     "availability": "WEB_ADAPTED",
     "verified": true
+  },
+  {
+    "name": "voceprefere",
+    "category": "Enquetes",
+    "description": "Escolha entre duas opções.",
+    "example": ".voceprefere",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/voceprefere.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "eununca",
+    "category": "Enquetes",
+    "description": "Pergunta de Eu Nunca.",
+    "example": ".eununca",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/eununca.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "polemica",
+    "category": "Enquetes",
+    "description": "Debate de preferências.",
+    "example": ".polemica",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/polemica.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "maisprovavel",
+    "category": "Enquetes",
+    "description": "Sorteia um personagem para uma situação.",
+    "example": ".maisprovavel",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/maisprovavel.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "issoouaquilo",
+    "category": "Enquetes",
+    "description": "Duas alternativas.",
+    "example": ".issoouaquilo",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/issoouaquilo.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "avalie",
+    "category": "Enquetes",
+    "description": "Nota aleatória para um personagem.",
+    "example": ".avalie Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/avalie.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "maisoumenos",
+    "category": "Enquetes",
+    "description": "Avalie uma situação.",
+    "example": ".maisoumenos",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/maisoumenos.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "detetive",
+    "category": "Enquetes",
+    "description": "Resolva um mistério.",
+    "example": ".detetive",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/detetive.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "termo",
+    "category": "Jogos de chat",
+    "description": "Adivinhe a palavra em seis tentativas.",
+    "example": ".termo",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/termo.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "t",
+    "category": "Jogos de chat",
+    "description": "Envie um chute do Termo.",
+    "example": ".t carta",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/t.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "termo-parar",
+    "category": "Jogos de chat",
+    "description": "Encerra o Termo.",
+    "example": ".termo-parar",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/termo-parar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "ranktermo",
+    "category": "Jogos de chat",
+    "description": "Vitórias locais do Termo.",
+    "example": ".ranktermo",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/ranktermo.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "adivinhe",
+    "category": "Jogos de chat",
+    "description": "Complete a palavra.",
+    "example": ".adivinhe",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/adivinhe.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "bandeira",
+    "category": "Jogos de chat",
+    "description": "Adivinhe o país.",
+    "example": ".bandeira",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/bandeira.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "stop",
+    "category": "Jogos de chat",
+    "description": "Responda quatro categorias.",
+    "example": ".stop",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/stop.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "cacapalavras",
+    "category": "Jogos de chat",
+    "description": "Ache a palavra na grade.",
+    "example": ".cacapalavras",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/cacapalavras.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "p",
+    "category": "Jogos de chat",
+    "description": "Responda o caça-palavras.",
+    "example": ".p carta",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/p.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "memoria",
+    "category": "Jogos de chat",
+    "description": "Encontre pares.",
+    "example": ".memoria",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/memoria.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "m",
+    "category": "Jogos de chat",
+    "description": "Vire duas cartas.",
+    "example": ".m 1 2",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/m.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "charada",
+    "category": "Jogos de chat",
+    "description": "Resolva um desafio matemático.",
+    "example": ".charada",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/charada.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "contrarelogio",
+    "category": "Jogos de chat",
+    "description": "Responda em 20 segundos.",
+    "example": ".contrarelogio",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/contrarelogio.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "revelar_anagrama",
+    "category": "Jogos de chat",
+    "description": "Revele a palavra.",
+    "example": ".revelar_anagrama",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/revelar_anagrama.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "enigma",
+    "category": "Jogos de chat",
+    "description": "Complete a sequência.",
+    "example": ".enigma",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/enigma.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "revelar_enigma",
+    "category": "Jogos de chat",
+    "description": "Revele o enigma.",
+    "example": ".revelar_enigma",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/revelar_enigma.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "quiz_animais",
+    "category": "Jogos de chat",
+    "description": "Escolha o animal correto.",
+    "example": ".quiz_animais",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/quiz_animais.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "batalha",
+    "category": "Jogos competitivos",
+    "description": "Lute contra o bot.",
+    "example": ".batalha",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/batalha.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "duelojjk",
+    "category": "Jogos competitivos",
+    "description": "Duelo com energia e especial.",
+    "example": ".duelojjk",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/duelojjk.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "campeonato",
+    "category": "Sorte",
+    "description": "Torneio de personagens sorteado.",
+    "example": ".campeonato Alex | Dani | Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/campeonato.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "chance",
+    "category": "Sorte",
+    "description": "Porcentagem aleatória.",
+    "example": ".chance ganhar",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/chance.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "dado",
+    "category": "Sorte",
+    "description": "Jogue um dado.",
+    "example": ".dado",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/dado.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "abracar",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".abracar Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/abracar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "beijar",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".beijar Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/beijar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "jantar",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".jantar Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/jantar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "cafune",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".cafune Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/cafune.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "cutucar",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".cutucar Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/cutucar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "morder",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".morder Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/morder.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "lamber",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".lamber Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/lamber.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "hi5",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".hi5 Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/hi5.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "maodemao",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".maodemao Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/maodemao.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "derrubar",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".derrubar Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/derrubar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "glomp",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".glomp Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/glomp.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "cocegas",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".cocegas Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/cocegas.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "encarar",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".encarar Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/encarar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "brindar",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".brindar Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/brindar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "desculpar",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".desculpar Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/desculpar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "beijarmao",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".beijarmao Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/beijarmao.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "amar",
+    "category": "Interações",
+    "description": "Interação textual com personagem.",
+    "example": ".amar Bot",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/amar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "lutar",
+    "category": "Zoeira",
+    "description": "Interação textual com personagem.",
+    "example": ".lutar",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/lutar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "matar",
+    "category": "Zoeira",
+    "description": "Interação textual com personagem.",
+    "example": ".matar",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/matar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "socar",
+    "category": "Zoeira",
+    "description": "Interação textual com personagem.",
+    "example": ".socar",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/socar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "tapa",
+    "category": "Zoeira",
+    "description": "Interação textual com personagem.",
+    "example": ".tapa",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/tapa.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "aura",
+    "category": "Zoeira",
+    "description": "Saldo de aura local.",
+    "example": ".aura",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/aura.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "casaldodia",
+    "category": "Zoeira",
+    "description": "Sorteia dois personagens.",
+    "example": ".casaldodia",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/casaldodia.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "conselho",
+    "category": "Zoeira",
+    "description": "Conselho de resenha.",
+    "example": ".conselho",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/conselho.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "desviar",
+    "category": "Zoeira",
+    "description": "Interação textual com personagem.",
+    "example": ".desviar",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/desviar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "sorte",
+    "category": "Zoeira",
+    "description": "Sorte diária.",
+    "example": ".sorte",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/sorte.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "shipo",
+    "category": "Zoeira",
+    "description": "Compatibilidade de personagens.",
+    "example": ".shipo Alex e Dani",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/shipo.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "comemorar",
+    "category": "Reações",
+    "description": "Reação de chat.",
+    "example": ".comemorar",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/comemorar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "aplaudir",
+    "category": "Reações",
+    "description": "Reação de chat.",
+    "example": ".aplaudir",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/aplaudir.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "acenar",
+    "category": "Reações",
+    "description": "Reação de chat.",
+    "example": ".acenar",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/acenar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "facepalm",
+    "category": "Reações",
+    "description": "Reação de chat.",
+    "example": ".facepalm",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/facepalm.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "chorar",
+    "category": "Reações",
+    "description": "Reação de chat.",
+    "example": ".chorar",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/chorar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "dancar",
+    "category": "Reações",
+    "description": "Reação de chat.",
+    "example": ".dancar",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/dancar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "cantar",
+    "category": "Reações",
+    "description": "Reação de chat.",
+    "example": ".cantar",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/cantar.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
+  },
+  {
+    "name": "confuso",
+    "category": "Reações",
+    "description": "Reação de chat.",
+    "example": ".confuso",
+    "aliases": [],
+    "source": "hiyuki/plugins/resenha/confuso.js",
+    "availability": "WEB_ADAPTED",
+    "verified": true
   }
 ]

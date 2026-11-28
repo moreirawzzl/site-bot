@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {performance} from 'node:perf_hooks';
 const catalog=JSON.parse(readFileSync(new URL('catalog.json',import.meta.url),'utf8'));
 export const supported=[...["ping","cep","ddd","clima","cotacao","provavel","menu","info","oraculo","desculpa","caos","pergunta","pesquisar","dicionario","resumo"],...extraNames];
-const aliases={tradutor:'traduzir',brincar:'brincadeira',quemprovável:'quemprovavel',jogodavelha:'velha',rankingaura:'rankaura',auradodia:'rankaura',novorankingaura:'novaaura',novorankaura:'novaaura',provável:'provavel',cmdinfo:'info',comandoinfo:'info',sobre:'info',resumir:'resumo'};
+const aliases={shipo:'ship',maisprovavel:'quemprovavel',tradutor:'traduzir',brincar:'brincadeira',quemprovável:'quemprovavel',jogodavelha:'velha',rankingaura:'rankaura',auradodia:'rankaura',novorankingaura:'novaaura',novorankaura:'novaaura',provável:'provavel',cmdinfo:'info',comandoinfo:'info',sobre:'info',resumir:'resumo'};
 const pick=a=>a[randomInt(a.length)];
 const answers=[
  'Sim, mas só depois de consultar o conselho dos pombos.',
