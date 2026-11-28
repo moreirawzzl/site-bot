@@ -1,9 +1,10 @@
+import {extra,extraNames} from './extra-commands.mjs';
 import {randomInt} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {performance} from 'node:perf_hooks';
 const catalog=JSON.parse(readFileSync(new URL('catalog.json',import.meta.url),'utf8'));
-export const supported=["ping","cep","ddd","clima","cotacao","provavel","menu","info","oraculo","desculpa","caos","pergunta","pesquisar","dicionario","resumo"];
-const aliases={provável:'provavel',cmdinfo:'info',comandoinfo:'info',sobre:'info',resumir:'resumo'};
+export const supported=[...["ping","cep","ddd","clima","cotacao","provavel","menu","info","oraculo","desculpa","caos","pergunta","pesquisar","dicionario","resumo"],...extraNames];
+const aliases={tradutor:'traduzir',brincar:'brincadeira',quemprovável:'quemprovavel',jogodavelha:'velha',rankingaura:'rankaura',auradodia:'rankaura',novorankingaura:'novaaura',novorankaura:'novaaura',provável:'provavel',cmdinfo:'info',comandoinfo:'info',sobre:'info',resumir:'resumo'};
 const pick=a=>a[randomInt(a.length)];
 const answers=[
  'Sim, mas só depois de consultar o conselho dos pombos.',
@@ -73,7 +74,8 @@ export function parse(input){
  return {name,q};
 }
 async function json(url){const r=await fetch(url,{signal:AbortSignal.timeout(7000),redirect:'error',headers:{Accept:'application/json'}});if(!r.ok)throw Error('Consulta indisponível.');return r.json();}
-export async function execute({name,q}){
+export async function execute({name,q},userId){
+ if(extraNames.includes(name))return extra(name,q,userId);
  switch(name){
  case 'menu': {const groups=new Map();for(const c of catalog){if(!groups.has(c.category))groups.set(c.category,[]);groups.get(c.category).push(c);}const sections=[...groups].filter(([k])=>!q||k.toLowerCase().includes(q.toLowerCase())).map(([k,v])=>'╭─ '+k.toUpperCase()+'\n'+v.map(c=>'│ '+(supported.includes(c.name)?'🟢':c.availability==='RESTRICTED'?'🔒':'⚪')+' .'+c.name+(c.verified===false?' (nome de arquivo; a confirmar)':' — '+c.description)+(c.aliases.length?' | aliases: '+c.aliases.map(a=>'.'+a).join(', '):'')).join('\n')+'\n╰────────────');return '🔴⚪⚫ BOT PANELEIRO\n🟢 Executor web • Prefixo: .\n🟢 Disponível | ⚪ Indisponível | 🔒 Restrito\n\n'+(sections.join('\n\n')||'Categoria não encontrada. Use .menu.')+'\n\n.info comando • Base Hiyuki / MisheruModz';}
  case 'info': {const n=q.replace(/^\./,'').toLowerCase();const c=catalog.find(c=>c.name.toLowerCase()===n||c.aliases.includes(n));return c?'ℹ️ INFO COMANDO\n\n.'+c.name+'\nCategoria: '+c.category+'\n'+c.description+'\nExemplo: '+c.example+'\n'+(supported.includes(c.name)?'Disponível na web':'Indisponível na web'):'❌ Comando "'+n+'" não encontrado!';}

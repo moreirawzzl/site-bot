@@ -56,13 +56,14 @@
   {
     "name": "traduzir",
     "category": "Produtividade",
-    "description": "Traduz texto via LibreTranslate.",
+    "description": "Traduz texto por serviço externo MyMemory.",
     "example": ".traduzir pt en | Olá",
     "aliases": [
       "tradutor"
     ],
     "source": "hiyuki/plugins/cmds-aleatorios/traduzir.js",
-    "availability": "IN_DEVELOPMENT"
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "pesquisar",
@@ -358,12 +359,12 @@
   {
     "name": "noticias",
     "category": "Outros comandos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
-    "example": ".noticias",
+    "description": "Consulta manchetes recentes por assunto.",
+    "example": ".noticias tecnologia",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/noticias.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "pdf",
@@ -378,22 +379,22 @@
   {
     "name": "perfil",
     "category": "Outros comandos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "description": "Mostra seu perfil de demonstração.",
     "example": ".perfil",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/perfil.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "pontos",
     "category": "Outros comandos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "description": "Consulta pontos da demonstração.",
     "example": ".pontos",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/pontos.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "qrcode",
@@ -418,12 +419,12 @@
   {
     "name": "ranking",
     "category": "Outros comandos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "description": "Ranking local de jogo contra o bot.",
     "example": ".ranking",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/ranking.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "regras",
@@ -510,32 +511,34 @@
   {
     "name": "tribunal",
     "category": "Outros comandos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
-    "example": ".tribunal",
+    "description": "Julgamento fictício de personagem.",
+    "example": ".tribunal personagem",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/tribunal.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "velha",
     "category": "Outros comandos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "description": "Jogo da velha contra o bot.",
     "example": ".velha",
-    "aliases": [],
+    "aliases": [
+      "jogodavelha"
+    ],
     "source": "hiyuki/plugins/cmds-aleatorios/velha.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "versao",
     "category": "Outros comandos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "description": "Exibe versão experimental do executor.",
     "example": ".versao",
     "aliases": [],
     "source": "hiyuki/plugins/cmds-aleatorios/versao.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "youtube",
@@ -940,22 +943,24 @@
   {
     "name": "anagrama",
     "category": "Diversão e jogos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "description": "Desembaralhe a palavra e ganhe 100 aura.",
     "example": ".anagrama",
     "aliases": [],
     "source": "hiyuki/plugins/resenha/anagrama.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "brincadeira",
     "category": "Diversão e jogos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "description": "Ativa a resenha na conversa.",
     "example": ".brincadeira",
-    "aliases": [],
+    "aliases": [
+      "brincar"
+    ],
     "source": "hiyuki/plugins/resenha/brincadeira.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "casal",
@@ -970,42 +975,45 @@
   {
     "name": "daily",
     "category": "Diversão e jogos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "description": "Resgata aura diária na demonstração.",
     "example": ".daily",
     "aliases": [],
     "source": "hiyuki/plugins/resenha/daily.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "desafio",
     "category": "Diversão e jogos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "description": "Sorteia desafio leve e opcional.",
     "example": ".desafio",
     "aliases": [],
     "source": "hiyuki/plugins/resenha/desafio.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "forca",
     "category": "Diversão e jogos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "description": "Jogo da forca com seis erros permitidos.",
     "example": ".forca",
     "aliases": [],
     "source": "hiyuki/plugins/resenha/forca.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "novaaura",
     "category": "Diversão e jogos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "description": "Exibe novamente o ranking de aura.",
     "example": ".novaaura",
-    "aliases": [],
+    "aliases": [
+      "novorankingaura",
+      "novorankaura"
+    ],
     "source": "hiyuki/plugins/resenha/novaaura.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "novocasal",
@@ -1020,32 +1028,37 @@
   {
     "name": "quemprovavel",
     "category": "Diversão e jogos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
-    "example": ".quemprovavel",
-    "aliases": [],
+    "description": "Sorteia entre nomes informados.",
+    "example": ".quemprovavel chegar atrasado | Ana | João",
+    "aliases": [
+      "quemprovável"
+    ],
     "source": "hiyuki/plugins/resenha/quemprovavel.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "quiz",
     "category": "Diversão e jogos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "description": "Quiz com perguntas originais e prêmio de 100 aura.",
     "example": ".quiz",
     "aliases": [],
     "source": "hiyuki/plugins/resenha/quiz.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "rankaura",
     "category": "Diversão e jogos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "description": "Ranking de aura da demonstração.",
     "example": ".rankaura",
-    "aliases": [],
+    "aliases": [
+      "rankingaura",
+      "auradodia"
+    ],
     "source": "hiyuki/plugins/resenha/rankaura.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "rankgrupo",
@@ -1070,21 +1083,21 @@
   {
     "name": "ship",
     "category": "Diversão e jogos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
-    "example": ".ship",
+    "description": "Compatibilidade fictícia entre dois nomes.",
+    "example": ".ship Ana e João",
     "aliases": [],
     "source": "hiyuki/plugins/resenha/ship.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   },
   {
     "name": "verdade",
     "category": "Diversão e jogos",
-    "description": "Plugin encontrado no repositório; sintaxe e metadados ainda não auditados.",
+    "description": "Pergunta divertida de verdade.",
     "example": ".verdade",
     "aliases": [],
     "source": "hiyuki/plugins/resenha/verdade.js",
-    "availability": "IN_DEVELOPMENT",
-    "verified": false
+    "availability": "WEB_ADAPTED",
+    "verified": true
   }
 ]

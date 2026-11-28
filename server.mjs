@@ -69,7 +69,7 @@ const server=http.createServer(async(req,res)=>{
  if(locked.quota<=0)throw fail(403,'Você utilizou todos os testes.');
  await c.query("INSERT INTO web_executions(user_id,request_id,command,status) VALUES($1,$2,$3,'pending')",[u.id,x.requestId,x.command]);await c.query('UPDATE web_users SET quota=quota-1 WHERE id=$1',[u.id]);return null;});
  if(result){if(result.previous.status==='pending')throw fail(409,'Execução em andamento.');return reply(result.previous.status==='success'?200:503,{response:result.previous.response,remaining:result.remaining});}
- let response,status;try{response=await execute(cmd);status='success';}catch{response='Consulta indisponível ou sem resultado. Nenhum teste consumido.';status='failed';}
+ let response,status;try{response=await execute(cmd,u.id);status='success';}catch{response='Consulta indisponível ou sem resultado. Nenhum teste consumido.';status='failed';}
  const remaining=await tx(async c=>{await c.query('SELECT id FROM web_users WHERE id=$1 FOR UPDATE',[u.id]);const changed=await c.query("UPDATE web_executions SET status=$3,response=$4 WHERE user_id=$1 AND request_id=$2 AND status='pending'",[u.id,x.requestId,status,response]);if(changed.rowCount&&status==='failed')await c.query('UPDATE web_users SET quota=quota+1 WHERE id=$1',[u.id]);const {rows:[v]}=await c.query('SELECT quota FROM web_users WHERE id=$1',[u.id]);return v.quota;});
  return reply(status==='success'?200:503,{response,remaining});
  }
