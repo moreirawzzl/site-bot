@@ -9,3 +9,75 @@
 .quota-limit{flex:none;margin:10px clamp(12px,4vw,60px);padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px #0002;animation:chat-open .2s ease-out}.quota-heading{display:flex;gap:12px;align-items:flex-start}.quota-symbol{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:12px;background:#35314a;color:var(--lime);font-size:22px}.quota-heading h3{margin:0 0 6px;font-size:17px;color:var(--ink)}.quota-heading p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}.quota-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 10px}.quota-actions .button{min-height:38px;gap:8px;padding:0 16px}.quota-plans{font-size:12px;text-decoration:underline;color:var(--muted);padding:6px}.quota-limit small{font-size:11px;color:var(--muted);line-height:1.4;display:block}@media(max-width:760px){.quota-limit{padding:12px;margin:6px 10px}.quota-heading h3{font-size:14px}.quota-heading p{font-size:12px}.quota-actions{margin:9px 0 6px}.quota-actions .button{font-size:11px;min-height:34px;padding:0 10px}.quota-symbol{width:28px;height:28px}.workspace:has(.quota-limit:not([hidden])) .command-sidebar{max-height:24dvh}}@media(prefers-reduced-motion:reduce){.quota-limit{animation:none}}
 
 #messages #typing{align-self:flex-start;flex:none;width:max-content;max-width:90%;padding:11px 15px;gap:6px;color:var(--muted);font-size:12px}#messages #typing span{flex:none}#draft:disabled{opacity:.65;cursor:not-allowed}
+
+
+/* Workspace refresh — scoped to the conversation, not the landing page. */
+.workspace-page{--chat-bg:#151517;--chat-panel:#202024;--chat-line:#ffffff14;--chat-text:#f4f4f5;--chat-muted:#b5b5bf;font-size:17px;background:var(--chat-bg);color:var(--chat-text)}
+.workspace-page .site-header{height:72px;min-height:72px;padding-inline:28px;background:#171719;border-bottom:1px solid var(--chat-line)}
+.workspace{grid-template-columns:clamp(320px,28vw,430px) minmax(0,1fr)}
+.workspace .command-sidebar{background:#19191c;border-color:var(--chat-line);padding:25px 22px;scrollbar-width:thin;scrollbar-color:#55545c transparent}
+.command-sidebar h1{font-size:clamp(29px,2.2vw,38px);line-height:1.12;margin:16px 0}
+.command-sidebar .hero-lede{font-size:15px;line-height:1.6;color:var(--chat-muted)}
+.command-sidebar #stats{font-size:13px;line-height:1.5}
+.command-sidebar .explore-controls{gap:14px;margin:24px 0}
+.command-sidebar .explore-controls label{font-size:14px;color:var(--chat-muted)}
+.command-sidebar .explore-controls input,.command-sidebar .explore-controls select{min-height:48px;font:inherit;background:#27272c;border:1px solid #ffffff18;border-radius:15px;color:var(--chat-text)}
+.command-sidebar .explore-controls :is(input,select):focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.command-sidebar .command-grid{gap:12px;padding:3px 3px 12px}
+.command-sidebar .sidebar-category{font-size:13px;letter-spacing:.09em;margin:20px 4px 6px;color:#c3c0d1}
+.command-sidebar .command-card{position:relative;isolation:isolate;border-radius:20px;padding:18px;gap:9px;background:#242429;border:1px solid #ffffff12;box-shadow:0 4px 12px #0002;transition:background .2s,border-color .2s,box-shadow .2s}
+.command-sidebar .command-card:hover,.command-sidebar .command-card:focus-within{transform:none;background:#2b2b31;border-color:#c4f36b70;box-shadow:0 5px 20px #0005,0 0 15px #c4f36b12}
+.command-sidebar .command-card::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2px;pointer-events:none;background:linear-gradient(110deg,transparent 15%,#c4f36b 36%,#a78bfa 52%,transparent 75%);background-size:250% 100%;opacity:0;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.command-sidebar .command-card:hover::before,.command-sidebar .command-card:focus-within::before{opacity:1;animation:command-border 2.8s linear infinite}
+@keyframes command-border{from{background-position:150% 0}to{background-position:-150% 0}}
+.command-sidebar .command-card h2{font-size:21px;line-height:1.3;overflow-wrap:anywhere}
+.command-sidebar .command-card p{font-size:15px;line-height:1.5;color:var(--chat-muted)}
+.command-sidebar .command-card small{font-size:12px;line-height:1.4}
+.command-sidebar .command-card code{display:block;font-size:14px;line-height:1.5;border-radius:12px;padding:10px 12px;background:#151517;color:#e0dfeb}
+.command-sidebar .command-card .button{min-height:43px;font-size:14px;border-radius:13px;padding:8px 12px;white-space:normal}
+.command-sidebar .play{opacity:1}
+.workspace #preview{border:0;background:var(--chat-bg);color:var(--chat-text)}
+.workspace .preview-header{padding:17px clamp(18px,3vw,40px);background:#19191b;border-bottom:1px solid var(--chat-line);gap:14px}
+.workspace .preview-header img{width:44px;height:44px}
+.workspace .preview-header strong{font-size:19px}
+.workspace .preview-header small{font-size:13px}
+.workspace #chat{background:var(--chat-bg)}
+.workspace #messages{padding:32px max(24px,calc((100% - 920px)/2));gap:26px;scrollbar-width:thin;scrollbar-color:#55545c transparent}
+.workspace .message-user,.workspace .message-bot{font-size:17px;max-width:88%;padding:15px 20px;border-radius:23px;box-shadow:none;color:var(--chat-text)}
+.workspace .message-user{background:#303035;max-width:76%}
+.workspace .message-bot{background:transparent;padding-inline:0;max-width:100%;align-self:stretch}
+.workspace .message-text{font-size:17px;line-height:1.75;letter-spacing:.005em}
+.workspace .message-time{font-size:11px;color:#a5a5ad;margin-top:7px}
+.workspace .message-bot .message-time{text-align:left}
+.workspace .chat-notice{font-size:13px;background:#232327;padding:12px 16px;border-radius:15px;line-height:1.5}
+.workspace #send{width:min(100% - 40px,960px);margin:8px auto 20px;padding:14px 16px;min-height:92px;gap:12px;background:#252529;border:1px solid #ffffff1a;border-radius:30px;box-shadow:0 8px 28px #0003;align-items:center}
+.workspace #send:focus-within{border-color:#ffffff45}
+.workspace #send #draft{background:transparent;border:0;outline:0;box-shadow:none;font:inherit;font-size:18px;padding:13px 8px;min-height:54px;color:var(--chat-text)}
+.workspace #send #draft::placeholder{color:#a6a6ad}
+.workspace #send .button{width:50px;height:50px;min-height:50px;border-radius:50%;font-size:22px;transition:transform .2s,filter .2s}
+.workspace #send .button:not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.1)}
+.workspace #status{font-size:14px}
+.workspace #logout{font-size:13px;margin:0 24px 12px;border-radius:12px}
+.workspace #preview #auth,.workspace #preview #verification{width:min(100%,480px);padding:32px}
+.workspace #preview :is(#auth,#verification) input:not([type=checkbox]){font-size:16px;min-height:50px;border-radius:15px}
+.workspace #preview :is(#auth,#verification) h3{font-size:24px}
+.workspace .quota-limit{border-radius:22px;background:#242429}
+.workspace .quota-heading p{font-size:15px}
+.workspace .quota-limit small{font-size:13px}
+.commands-collapsed .workspace{grid-template-columns:minmax(0,1fr)}
+@media(max-width:760px){
+.workspace-page .site-header{height:56px;min-height:56px;padding-inline:14px}
+.workspace{grid-template-columns:minmax(0,1fr)}
+.workspace .command-sidebar{padding:16px;max-height:40dvh}
+.command-sidebar h1{font-size:26px}
+.command-sidebar .command-card{padding:15px}
+.workspace .preview-header{padding:12px 16px}
+.workspace #messages{padding:20px 16px;gap:18px}
+.workspace .message-text{font-size:16px}
+.workspace .message-user{max-width:90%;padding:12px 16px}
+.workspace #send{width:calc(100% - 20px);margin:6px auto 10px;padding:8px 10px;min-height:66px;border-radius:24px}
+.workspace #send #draft{font-size:16px;min-height:44px;padding:8px}
+.workspace #send .button{width:44px;height:44px;min-height:44px}
+.workspace #logout{margin:0 12px 8px}
+}
+@media(prefers-reduced-motion:reduce){.command-sidebar .command-card::before,.workspace .message-user,.workspace .message-bot{animation:none!important}.command-sidebar .command-card,.workspace #send .button{transition:none}.workspace #send .button:hover{transform:none}}
