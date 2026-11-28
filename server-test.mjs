@@ -23,7 +23,8 @@ const server=http.createServer(async(req,res)=>{
  if(req.method==='GET'&&assets.has(path)){const file=assets.get(path),data=await readFile(new URL(file,import.meta.url));res.writeHead(200,{'Content-Type':mime[file.split('.').pop()]});return res.end(data);}
  const token=req.headers.cookie?.match(/(?:^|;\s*)paneleiro_test=([a-f0-9]{64})(?:;|$)/)?.[1];
  const logged=!!session&&session.expires>Date.now()&&token===session.token;
- if(req.method==='GET'&&path==='/api/me')return reply(200,{testMode:true,supported,user:logged?{username:'teste',verified:true,remaining,activeVelha:activeVelha('local-test')}:null});
+ if(req.method==='GET'&&path==='/api/auth/google'){res.writeHead(303,{Location:'/index.html?authError=google-config'});return res.end();}
+ if(req.method==='GET'&&path==='/api/me')return reply(200,{testMode:true,googleEnabled:false,supported,user:logged?{username:'teste',verified:true,remaining,activeVelha:activeVelha('local-test')}:null});
  if(req.method!=='POST'||!path.startsWith('/api/'))return reply(404,{error:'Não encontrado.'});
  if(![origin,'http://127.0.0.1:'+port].includes(req.headers.origin))return reply(403,{error:'Origem inválida.'});
  if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return reply(415,{error:'Use JSON.'});
