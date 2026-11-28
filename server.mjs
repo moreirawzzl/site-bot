@@ -1,3 +1,4 @@
+import {activeVelha,freeVelhaMove} from './extra-commands.mjs';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {randomBytes,randomInt,randomUUID,createHash,createHmac,timingSafeEqual} from 'node:crypto';
@@ -31,7 +32,7 @@ const server=http.createServer(async(req,res)=>{
  try{
  const path=new URL(req.url,APP_ORIGIN).pathname;
  if(req.method==='GET'&&staticFiles.has(path)){const file=staticFiles.get(path);res.writeHead(200,{'Content-Type':mime[file.split('.').pop()]});return res.end(await readFile(new URL(file,import.meta.url)));}
- if(path==='/api/me'&&req.method==='GET'){await rate('me:'+ (req.socket.remoteAddress||'unknown'),60,60);const u=await user(req);return reply(200,{user:u?{username:u.username,verified:!!u.verified_at,remaining:u.quota}:null,supported});}
+ if(path==='/api/me'&&req.method==='GET'){await rate('me:'+ (req.socket.remoteAddress||'unknown'),60,60);const u=await user(req);return reply(200,{user:u?{username:u.username,verified:!!u.verified_at,remaining:u.quota,activeVelha:activeVelha(u.id)}:null,supported});}
  if(req.method!=='POST'||!path.startsWith('/api/'))return reply(404,{error:'Não encontrado.'});
  if(req.headers.origin!==APP_ORIGIN)throw fail(403,'Origem não autorizada.');
  const ip=req.socket.remoteAddress||'unknown';await rate('ip:'+ip,100,60);const x=await body(req);
@@ -60,18 +61,18 @@ const server=http.createServer(async(req,res)=>{
  }
  if(path==='/api/execute'){
  if(!u.verified_at)throw fail(403,'Confirme seu e-mail.');await rate('exec:'+u.id,12,60);
- await rate('message-cooldown:'+u.id,1,3);if(typeof x.command!=='string'||x.command.length>500||!x.command.trim())throw fail(400,'Mensagem inválida.');if(u.quota<=0)throw fail(403,'Você utilizou todos os cinco testes.');let cmd;try{cmd=parse(x.command);}catch(e){return reply(200,{response:chatError(x.command),remaining:u.quota});}
+ await rate('message-cooldown:'+u.id,1,3);if(typeof x.command!=='string'||x.command.length>500||!x.command.trim())throw fail(400,'Mensagem inválida.');let cmd;try{cmd=parse(x.command);}catch(e){if(u.quota<=0)throw fail(403,'Você utilizou todos os cinco testes.');return reply(200,{response:chatError(x.command),remaining:u.quota});}
  if(typeof x.requestId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(x.requestId))throw fail(400,'Identificador inválido.');
- const result=await tx(async c=>{
+ let free=false;const result=await tx(async c=>{
  const {rows:[locked]}=await c.query('SELECT quota FROM web_users WHERE id=$1 FOR UPDATE',[u.id]);
  const {rows:[previous]}=await c.query('SELECT status,response,command FROM web_executions WHERE user_id=$1 AND request_id=$2',[u.id,x.requestId]);
  if(previous){if(previous.command!==x.command)throw fail(409,'Identificador já utilizado.');return {previous,remaining:locked.quota};}
- if(locked.quota<=0)throw fail(403,'Você utilizou todos os testes.');
- await c.query("INSERT INTO web_executions(user_id,request_id,command,status) VALUES($1,$2,$3,'pending')",[u.id,x.requestId,x.command]);await c.query('UPDATE web_users SET quota=quota-1 WHERE id=$1',[u.id]);return null;});
+ const pending=await c.query("SELECT 1 FROM web_executions WHERE user_id=$1 AND status='pending' LIMIT 1",[u.id]);if(pending.rowCount)throw fail(409,'Aguarde a execução anterior.');free=freeVelhaMove(cmd,u.id);if(locked.quota<=0&&!free)throw fail(403,'Você utilizou todos os testes.');
+ await c.query("INSERT INTO web_executions(user_id,request_id,command,status) VALUES($1,$2,$3,'pending')",[u.id,x.requestId,x.command]);if(!free)await c.query('UPDATE web_users SET quota=quota-1 WHERE id=$1',[u.id]);return null;});
  if(result){if(result.previous.status==='pending')throw fail(409,'Execução em andamento.');return reply(result.previous.status==='success'?200:503,{response:result.previous.response,remaining:result.remaining});}
  let response,status;try{response=await execute(cmd,u.id);status='success';}catch{response='Consulta indisponível ou sem resultado. Nenhum teste consumido.';status='failed';}
- const remaining=await tx(async c=>{await c.query('SELECT id FROM web_users WHERE id=$1 FOR UPDATE',[u.id]);const changed=await c.query("UPDATE web_executions SET status=$3,response=$4 WHERE user_id=$1 AND request_id=$2 AND status='pending'",[u.id,x.requestId,status,response]);if(changed.rowCount&&status==='failed')await c.query('UPDATE web_users SET quota=quota+1 WHERE id=$1',[u.id]);const {rows:[v]}=await c.query('SELECT quota FROM web_users WHERE id=$1',[u.id]);return v.quota;});
- return reply(status==='success'?200:503,{response,remaining});
+ const remaining=await tx(async c=>{await c.query('SELECT id FROM web_users WHERE id=$1 FOR UPDATE',[u.id]);const changed=await c.query("UPDATE web_executions SET status=$3,response=$4 WHERE user_id=$1 AND request_id=$2 AND status='pending'",[u.id,x.requestId,status,response]);if(changed.rowCount&&status==='failed'&&!free)await c.query('UPDATE web_users SET quota=quota+1 WHERE id=$1',[u.id]);const {rows:[v]}=await c.query('SELECT quota FROM web_users WHERE id=$1',[u.id]);return v.quota;});
+ return reply(status==='success'?200:503,{response,remaining,activeVelha:activeVelha(u.id)});
  }
  return reply(404,{error:'Não encontrado.'});
  }catch(e){if(!res.headersSent)reply(e.status||500,{error:e.status?e.message:'Erro interno. Tente novamente.'});else res.end();}

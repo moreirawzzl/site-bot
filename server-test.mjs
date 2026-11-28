@@ -1,3 +1,4 @@
+import {activeVelha,freeVelhaMove} from './extra-commands.mjs';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {randomBytes,timingSafeEqual,createHash} from 'node:crypto';
@@ -22,7 +23,7 @@ const server=http.createServer(async(req,res)=>{
  if(req.method==='GET'&&assets.has(path)){const file=assets.get(path),data=await readFile(new URL(file,import.meta.url));res.writeHead(200,{'Content-Type':mime[file.split('.').pop()]});return res.end(data);}
  const token=req.headers.cookie?.match(/(?:^|;\s*)paneleiro_test=([a-f0-9]{64})(?:;|$)/)?.[1];
  const logged=!!session&&session.expires>Date.now()&&token===session.token;
- if(req.method==='GET'&&path==='/api/me')return reply(200,{testMode:true,supported,user:logged?{username:'teste',verified:true,remaining}:null});
+ if(req.method==='GET'&&path==='/api/me')return reply(200,{testMode:true,supported,user:logged?{username:'teste',verified:true,remaining,activeVelha:activeVelha('local-test')}:null});
  if(req.method!=='POST'||!path.startsWith('/api/'))return reply(404,{error:'Não encontrado.'});
  if(![origin,'http://127.0.0.1:'+port].includes(req.headers.origin))return reply(403,{error:'Origem inválida.'});
  if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return reply(415,{error:'Use JSON.'});
@@ -41,13 +42,12 @@ const server=http.createServer(async(req,res)=>{
  if(pending)return reply(409,{error:'Aguarde a execução anterior.'});
  const now=Date.now(),delay=Math.max(Math.ceil((nextMessage-now)/1000),limited('messages',10,60000));if(delay>0){res.setHeader('Retry-After',delay);return reply(429,{error:'⏳ Calma aí! Aguarde '+delay+'s.'});}nextMessage=now+3000;
  if(typeof x.command!=='string'||x.command.length>500||!x.command.trim())return reply(400,{error:'Mensagem inválida.'});
- if(remaining<=0)return reply(403,{error:'Você utilizou todos os cinco testes.',remaining:0});
- let cmd;try{cmd=parse(x.command);}catch(e){return reply(200,{response:chatError(x.command),remaining});}
+ let cmd;try{cmd=parse(x.command);}catch(e){return remaining<=0?reply(403,{error:'Você utilizou todos os cinco testes.',remaining:0}):reply(200,{response:chatError(x.command),remaining});}
  if(typeof x.requestId!=='string'||!/^[a-f0-9-]{36}$/i.test(x.requestId))return reply(400,{error:'Identificador inválido.'});
  const prior=history.get(x.requestId);if(prior){if(prior.command!==x.command)return reply(409,{error:'Identificador já usado.'});return reply(200,{response:prior.response,remaining});}
  if(pending)return reply(409,{error:'Aguarde a execução anterior.'});
- if(remaining<=0)return reply(403,{error:'Você utilizou todos os cinco testes.',remaining:0});
- pending=true;remaining--;try{const response=await execute(cmd,'local-test');history.set(x.requestId,{command:x.command,response});if(history.size>128)history.delete(history.keys().next().value);return reply(200,{response,remaining});}catch{remaining++;return reply(503,{response:'Consulta indisponível. Nenhum teste consumido.',remaining});}finally{pending=false;}
+ const free=freeVelhaMove(cmd,'local-test');if(remaining<=0&&!free)return reply(403,{error:'Você utilizou todos os cinco testes.',remaining:0});
+ pending=true;if(!free)remaining--;try{const response=await execute(cmd,'local-test');history.set(x.requestId,{command:x.command,response});if(history.size>128)history.delete(history.keys().next().value);return reply(200,{response,remaining,activeVelha:activeVelha('local-test')});}catch{if(!free)remaining++;return reply(503,{response:'Consulta indisponível. Nenhum teste consumido.',remaining});}finally{pending=false;}
  }catch{if(!res.headersSent)reply(500,{error:'Erro interno.'});else res.end();}
 });
 server.requestTimeout=25000;server.headersTimeout=10000;

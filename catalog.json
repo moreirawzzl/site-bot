@@ -521,8 +521,8 @@
   {
     "name": "velha",
     "category": "Outros comandos",
-    "description": "Jogo da velha contra o bot.",
-    "example": ".velha",
+    "description": "Partida completa por 1 teste. Fácil, difícil, impossível e master. Jogadas seguintes grátis.",
+    "example": ".velha dificil",
     "aliases": [
       "jogodavelha"
     ],
