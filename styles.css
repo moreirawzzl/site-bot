@@ -331,3 +331,5 @@ h1 span, .section-intro h2 span, .faq-heading h2 span { color: var(--violet); }
 [data-theme=light] .chat-window{color:#f4f2fa}
 @media(max-width:700px){.robot-login{padding:32px 23px}.site-header .theme-toggle{width:36px;height:36px}.workspace-page .site-header .brand{min-width:0}}
 @media(prefers-reduced-motion:reduce){.robot-login[open]{animation:none}}
+
+.command-count{display:flex;flex-direction:column;gap:5px;width:fit-content;margin:0 0 20px;padding:13px 19px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink)}.command-count strong{font-size:clamp(19px,2vw,25px);font-weight:700;color:var(--violet)}.command-count span{font-size:13px;color:var(--muted)}.command-sidebar .command-count{width:100%;margin:14px 0 10px}.command-sidebar .command-count strong{font-size:20px}
