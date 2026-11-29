@@ -43,7 +43,17 @@ export async function handle(req,res){
  const reply=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
  try{
  const requestUrl=new URL(req.url,APP_ORIGIN),path=requestUrl.pathname;
- if(path.startsWith('/api/client/')||path.startsWith('/api/admin/')||path==='/api/bridge/poll')return await adminRoutes({req,res,path,reply,db,user,body,origin:APP_ORIGIN});
+ if(path.startsWith('/api/'))res.setHeader('Cache-Control','no-store');
+ res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=()');
+ if(origin.protocol==='https:')res.setHeader('Strict-Transport-Security','max-age=31536000');
+ if(path.startsWith('/api/client/')||path.startsWith('/api/admin/')||path==='/api/bridge/poll'){
+ if(path!=='/api/bridge/poll'){
+ if(req.method==='POST'&&req.headers.origin!==APP_ORIGIN)return reply(403,{error:'Origem não autorizada.'});
+ if(!tokenFrom(req))return reply(403,{error:'Entre na sua conta.'});
+ await rate('panel-ip:'+clientIP(req),120,60);
+ }
+ return await adminRoutes({req,res,path,reply,db,user,body,origin:APP_ORIGIN,rate});
+ }
  if(req.method==='GET'&&path==='/api/health'){await db.query('SELECT 1 FROM web_users LIMIT 1');return reply(200,{database:true,google:googleEnabled,email:emailEnabled});}
  if(req.method==='GET'&&path==='/api/auth/google')return await googleStart(req,res);
  if(req.method==='GET'&&path==='/api/auth/google/callback')return await googleCallback(req,res,requestUrl);
@@ -63,7 +73,7 @@ export async function handle(req,res){
  return reply(200,{message:'Se o cadastro foi aceito, entre com sua senha para confirmar o e-mail.'});
  }
  if(path==='/api/login'){
- const email=emailOf(x.email);await rate('login:'+email,8,900);await rate('login-ip:'+ip,20,900);
+ const email=emailOf(x.email);if(email.length>254||!email)throw fail(400,'Credenciais inválidas.');await rate('login:'+email,8,900);await rate('login-ip:'+ip,20,900);
  const {rows}=await db.query('SELECT id,password_hash FROM web_users WHERE email=$1 OR username=$1',[email]);const u=rows[0];
  const pw=typeof x.password==='string'&&Buffer.byteLength(x.password)<=72?x.password:'';
  if(!await bcrypt.compare(pw,u?.password_hash||dummy)||!u?.password_hash)throw fail(401,'Credenciais inválidas.');

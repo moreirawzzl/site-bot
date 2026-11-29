@@ -21,9 +21,10 @@ const validJid=s=>typeof s==='string'&&/^\d+(?:-\d+)?@g\.us$/.test(s)&&s.length<
 const num=x=>Number.isSafeInteger(x)&&x>=0?Math.min(x,1e12):0;
 const clean=(x,n=100)=>String(x??'').replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,n);
 function bridgeAuth(req){const secret=process.env.BOT_BRIDGE_SECRET||'';const supplied=req.headers.authorization||'';const expected='Bearer '+secret;return /^[a-f0-9]{64}$/i.test(secret)&&typeof supplied==='string'&&Buffer.byteLength(supplied)===Buffer.byteLength(expected)&&timingSafeEqual(Buffer.from(supplied),Buffer.from(expected));}
-export async function adminRoutes({req,path,reply,db,user,body,origin}){
+export async function adminRoutes({req,path,reply,db,user,body,origin,rate}){
  if(path==='/api/bridge/poll'){
   if(req.method!=='POST'||!bridgeAuth(req))return reply(401,{error:'Não autorizado.'});
+  await rate?.('bridge:poll',30,60);
   await init(db);
   const x=await body(req);
   const status={connection:['online','offline','connecting','stopped','qr'].includes(x.connection)?x.connection:'offline',rss:num(x.rss),uptime:num(x.uptime),worker:Boolean(x.worker),version:clean(x.version,40)};
@@ -40,6 +41,7 @@ export async function adminRoutes({req,path,reply,db,user,body,origin}){
   }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
  }
  const u=await user(req);
+ if(u)await rate?.('panel-user:'+u.id,req.method==='POST'?45:120,60);
  if(path.startsWith('/api/client/'))return clientRoutes({req,path,reply,db,u,body,origin});
  if(!isAdmin(u))return reply(403,{error:'Acesso exclusivo do administrador.'});
  await init(db);
@@ -61,7 +63,7 @@ export async function adminRoutes({req,path,reply,db,user,body,origin}){
  const c=await db.connect();try{await c.query('BEGIN');const {rows:[g]}=await c.query('SELECT jid FROM bot_panel_groups WHERE jid=$1 FOR UPDATE',[x.jid]);if(!g){await c.query('ROLLBACK');return reply(404,{error:'Grupo não encontrado.'});}
  if(x.action==='link'){const {rows:[account]}=await c.query('SELECT id FROM web_users WHERE lower(email)=$1 AND google_sub IS NOT NULL AND verified_at IS NOT NULL',[address]);if(!account){await c.query('ROLLBACK');return reply(400,{error:'O cliente deve primeiro entrar no site pelo Google.'});}
  await c.query("UPDATE bot_panel_groups SET client_email=$2,client_plan=$3,client_until=CASE WHEN $3='rent' THEN now()+interval '30 days' ELSE NULL END,client_paused=false,disabled_commands='{}',client_brand='{}',paid=$3<>'trial',paused=false,trial_start=CASE WHEN $3='trial' THEN now() ELSE NULL END,trial_end=CASE WHEN $3='trial' THEN now()+interval '5 days' ELSE NULL END WHERE jid=$1",[x.jid,address,x.plan]);}
- else await c.query("UPDATE bot_panel_groups SET client_email=NULL,client_plan=NULL,client_until=NULL,client_paused=false,disabled_commands='{}' WHERE jid=$1",[x.jid]);
+ else await c.query("UPDATE bot_panel_groups SET client_email=NULL,client_plan=NULL,client_until=NULL,client_paused=false,disabled_commands='{}',client_brand='{}' WHERE jid=$1",[x.jid]);
  await c.query('INSERT INTO bot_panel_audit(actor,action,target) VALUES($1,$2,$3)',[u.id,'client_'+x.action,x.jid]);await c.query('COMMIT');return reply(200,{ok:true});
  }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
  }
@@ -92,23 +94,23 @@ async function clientRoutes({req,path,reply,db,u,body,origin}){
  for(const k of ['welcome','goodbye','antilink','antiflood','resenha']){if(typeof v[k]!=='boolean')return reply(400,{error:'Opção inválida.'});brand[k]=v[k];}
  if(typeof v.image!=='string'||v.image.length>240000||v.image&&!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v.image))return reply(400,{error:'Imagem inválida. Envie uma foto JPEG de até 175 KB.'});
  if(v.image){const bytes=Buffer.from(v.image.split(',')[1],'base64');if(bytes.length>175000||bytes.length<4||bytes[0]!==255||bytes[1]!==216||bytes.at(-2)!==255||bytes.at(-1)!==217)return reply(400,{error:'JPEG inválido.'});}brand.image=v.image;
- const extra=v.customization||{};if(!extra||typeof extra!=='object'||Array.isArray(extra))return reply(400,{error:'Personalização inválida.'});
+ const extra=v.customization??{};if(!extra||typeof extra!=='object'||Array.isArray(extra))return reply(400,{error:'Personalização inválida.'});
  const clean=(val,max)=>typeof val==='string'&&val.length<=max&&!/[\u0000-\u0008\u000b-\u001f\u007f]/.test(val);
  const customization={};for(const key of ['menuTitle','menuFooter','signature','unknownReply','disabledReply','linkWarning','floodWarning','rules']){const val=extra[key]??'';if(!clean(val,key==='rules'?1000:300))return reply(400,{error:'Texto inválido: '+key});customization[key]=val;}
  const aliases=extra.aliases??[],custom=extra.custom??[],permissions=extra.permissions??{};
  const validName=n=>typeof n==='string'&&/^[a-z][a-z0-9_-]{1,24}$/.test(n);
  const reserved=new Set([...clientCommands,'iniciar','inciar','contratar','teste','voltar','cancelar','push','reiniciar','dono','premium','setprefix','setprefixgp','botligar','botdesligar','sair','moreira','andrade','ambos']);
  if(!Array.isArray(aliases)||aliases.length>20||!Array.isArray(custom)||custom.length>20||!permissions||typeof permissions!=='object'||Array.isArray(permissions))return reply(400,{error:'Limite de personalizações atingido.'});
- for(const x of aliases){if(!x||!validName(x.name)||reserved.has(x.name)||!clientCommands.includes(x.target)||['figaudio','agendar'].includes(x.target))return reply(400,{error:'Atalho inválido ou nome reservado.'});reserved.add(x.name);}
+ for(const x of aliases){if(!x||typeof x!=='object'||Array.isArray(x)||!validName(x.name)||reserved.has(x.name)||!clientCommands.includes(x.target)||['figaudio','agendar'].includes(x.target))return reply(400,{error:'Atalho inválido ou nome reservado.'});reserved.add(x.name);}
  for(const x of custom){if(!x||!validName(x.name)||reserved.has(x.name)||!clean(x.reply,1000)||!x.reply.trim())return reply(400,{error:'Comando personalizado inválido ou reservado.'});reserved.add(x.name);}
- if(Object.entries(permissions).some(([k,v])=>!clientCommands.includes(k)||!['all','admins'].includes(v)))return reply(400,{error:'Permissão inválida.'});
+ if(Object.keys(permissions).length>clientCommands.length||Object.entries(permissions).some(([k,v])=>!clientCommands.includes(k)||!['all','admins'].includes(v)))return reply(400,{error:'Permissão inválida.'});
  customization.aliases=aliases.map(x=>({name:x.name,target:x.target}));customization.custom=custom.map(x=>({name:x.name,reply:x.reply}));customization.permissions=permissions;
  for(const [k,d] of Object.entries({initialAura:1000,dailyAura:500,facil:100,dificil:500,impossivel:1500,master:6000})){const n=extra[k]??d;if(!Number.isInteger(n)||n<0||n>1000000)return reply(400,{error:'Valor inválido: '+k});customization[k]=n;}
  brand.customization=customization;
  const r=await db.query('UPDATE bot_panel_groups SET client_brand=$3 WHERE jid=$1 AND client_email=$2 AND present AND '+clientActive+' RETURNING jid',[x.jid,email,JSON.stringify(brand)]);
  if(!r.rowCount)return reply(403,{error:'Grupo sem acesso ativo ou não vinculado.'});return reply(200,{ok:true});
  }
- if(!validJid(x.jid)||typeof x.paused!=='boolean'||!Array.isArray(x.disabled)||x.disabled.some(v=>!clientCommands.includes(v)))return reply(400,{error:'Configuração inválida.'});
+ if(!validJid(x.jid)||typeof x.paused!=='boolean'||!Array.isArray(x.disabled)||x.disabled.length>clientCommands.length||x.disabled.some(v=>!clientCommands.includes(v)))return reply(400,{error:'Configuração inválida.'});
  const r=await db.query('UPDATE bot_panel_groups SET client_paused=$3,disabled_commands=$4 WHERE jid=$1 AND client_email=$2 AND present AND '+clientActive+' RETURNING jid',[x.jid,email,x.paused,[...new Set(x.disabled)]]);
  if(!r.rowCount)return reply(403,{error:'Grupo sem acesso ativo ou não vinculado à sua conta.'});return reply(200,{ok:true});
 }
