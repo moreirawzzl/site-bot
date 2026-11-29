@@ -7,6 +7,6 @@ console.log('Build checks passed: JavaScript syntax and JSON assets.');
 
 import {mkdir,copyFile,cp} from 'node:fs/promises';
 await mkdir('public',{recursive:true});
-for(const file of ['index.html','converse.html','styles.css','converse.css','script.js','converse.js','theme.js','catalog.json','admin.html','admin.js','admin.css','cliente.html','cliente.js'])await copyFile(file,'public/'+file);
+for(const file of ['index.html','converse.html','styles.css','converse.css','script.js','converse.js','theme.js','catalog.json','admin.html','admin.js','admin.css','cliente.html','cliente.js','cliente.css'])await copyFile(file,'public/'+file);
 await cp('assets','public/assets',{recursive:true});
 console.log('Public output generated.');
