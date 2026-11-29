@@ -20,6 +20,10 @@
     {
       "source": "/converse",
       "destination": "/converse.html"
+    },
+    {
+      "source": "/cliente",
+      "destination": "/cliente.html"
     }
   ],
   "headers": [

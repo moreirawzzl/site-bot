@@ -6,6 +6,11 @@ CREATE TABLE IF NOT EXISTS bot_panel_control(id integer PRIMARY KEY CHECK(id=1),
 INSERT INTO bot_panel_control(id) VALUES(1) ON CONFLICT DO NOTHING;
 CREATE TABLE IF NOT EXISTS bot_panel_status(id integer PRIMARY KEY CHECK(id=1),payload jsonb NOT NULL,seen_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS bot_panel_groups(jid text PRIMARY KEY,name text NOT NULL,commands bigint NOT NULL DEFAULT 0,elapsed_ms bigint NOT NULL DEFAULT 0,heavy bigint NOT NULL DEFAULT 0,last_command timestamptz,seen_at timestamptz NOT NULL DEFAULT now(),present boolean NOT NULL DEFAULT true,trial_start timestamptz,trial_end timestamptz,paid boolean NOT NULL DEFAULT false,paused boolean NOT NULL DEFAULT false);
+ALTER TABLE bot_panel_groups ADD COLUMN IF NOT EXISTS client_email text;
+ALTER TABLE bot_panel_groups ADD COLUMN IF NOT EXISTS client_plan text;
+ALTER TABLE bot_panel_groups ADD COLUMN IF NOT EXISTS client_until timestamptz;
+ALTER TABLE bot_panel_groups ADD COLUMN IF NOT EXISTS client_paused boolean NOT NULL DEFAULT false;
+ALTER TABLE bot_panel_groups ADD COLUMN IF NOT EXISTS disabled_commands text[] NOT NULL DEFAULT '{}';
 CREATE TABLE IF NOT EXISTS bot_panel_leave(id uuid PRIMARY KEY,jid text NOT NULL, status text NOT NULL DEFAULT 'pending',created_at timestamptz NOT NULL DEFAULT now(),finished_at timestamptz);
 CREATE UNIQUE INDEX IF NOT EXISTS bot_panel_leave_pending ON bot_panel_leave(jid) WHERE status='pending';
 CREATE TABLE IF NOT EXISTS bot_panel_audit(id bigserial PRIMARY KEY,actor uuid,action text NOT NULL,target text,created_at timestamptz NOT NULL DEFAULT now());
@@ -28,12 +33,14 @@ export async function adminRoutes({req,path,reply,db,user,body,origin}){
   await c.query("UPDATE bot_panel_leave SET status='expired',finished_at=now() WHERE status='pending' AND created_at<now()-interval '10 minutes'");
   const {rows:leaveJobs}=await c.query("SELECT id,jid FROM bot_panel_leave WHERE status='pending' ORDER BY created_at LIMIT 10");
   const {rows:[control]}=await c.query('SELECT running,revision FROM bot_panel_control WHERE id=1');
-  const {rows:policies}=await c.query('SELECT jid,paused,paid,trial_end FROM bot_panel_groups WHERE paused OR trial_end IS NOT NULL');
-  const blocked=policies.filter(g=>g.paused||(!g.paid&&g.trial_end&&new Date(g.trial_end)<=new Date()));
-  await c.query('COMMIT');return reply(200,{control,leaveJobs,blocked:blocked.map(g=>g.jid),policies:policies.map(g=>({jid:g.jid,paused:g.paused,paid:g.paid,trialEnd:g.trial_end?new Date(g.trial_end).getTime():null}))});
+  const {rows:policies}=await c.query('SELECT jid,paused,paid,trial_end,client_email,client_plan,client_until,client_paused,disabled_commands FROM bot_panel_groups');
+  const blocked=policies.filter(g=>g.paused||g.client_paused||(g.client_email&&g.client_plan==='rent'&&(!g.client_until||new Date(g.client_until)<=new Date()))||(!g.paid&&g.trial_end&&new Date(g.trial_end)<=new Date()));
+  await c.query('COMMIT');return reply(200,{control,leaveJobs,blocked:blocked.map(g=>g.jid),policies:policies.map(g=>({jid:g.jid,paused:g.paused||g.client_paused,paid:g.paid,trialEnd:g.trial_end?new Date(g.trial_end).getTime():null,clientUntil:g.client_email&&g.client_plan==='rent'?(g.client_until?new Date(g.client_until).getTime():1):null,disabledCommands:g.disabled_commands}))});
   }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
  }
- const u=await user(req);if(!isAdmin(u))return reply(403,{error:'Acesso exclusivo do administrador.'});
+ const u=await user(req);
+ if(path.startsWith('/api/client/'))return clientRoutes({req,path,reply,db,u,body,origin});
+ if(!isAdmin(u))return reply(403,{error:'Acesso exclusivo do administrador.'});
  await init(db);
  if(path==='/api/admin/dashboard'&&req.method==='GET'){
   const {rows:[control]}=await db.query('SELECT running,revision,updated_at FROM bot_panel_control WHERE id=1');
@@ -47,6 +54,16 @@ export async function adminRoutes({req,path,reply,db,user,body,origin}){
  if(path==='/api/admin/control'&&['start','stop','restart'].includes(x.action)){
   const c=await db.connect();try{await c.query('BEGIN');await c.query("UPDATE bot_panel_control SET running=$1,revision=revision+CASE WHEN $2 THEN 1 ELSE 0 END,updated_at=now() WHERE id=1",[x.action!=='stop',x.action==='restart']);await c.query('INSERT INTO bot_panel_audit(actor,action) VALUES($1,$2)',[u.id,x.action]);await c.query('COMMIT');}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}return reply(200,{ok:true});
  }
+ if(path==='/api/admin/group'&&validJid(x.jid)&&['link','unlink'].includes(x.action)){
+ const address=typeof x.email==='string'?x.email.trim().toLowerCase():'';
+ if(x.action==='link'&&(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)||address.length>254||!['trial','rent','buy'].includes(x.plan)))return reply(400,{error:'E-mail ou plano inválido.'});
+ const c=await db.connect();try{await c.query('BEGIN');const {rows:[g]}=await c.query('SELECT jid FROM bot_panel_groups WHERE jid=$1 FOR UPDATE',[x.jid]);if(!g){await c.query('ROLLBACK');return reply(404,{error:'Grupo não encontrado.'});}
+ if(x.action==='link'){const {rows:[account]}=await c.query('SELECT id FROM web_users WHERE lower(email)=$1 AND google_sub IS NOT NULL AND verified_at IS NOT NULL',[address]);if(!account){await c.query('ROLLBACK');return reply(400,{error:'O cliente deve primeiro entrar no site pelo Google.'});}
+ await c.query("UPDATE bot_panel_groups SET client_email=$2,client_plan=$3,client_until=CASE WHEN $3='rent' THEN now()+interval '30 days' ELSE NULL END,client_paused=false,disabled_commands='{}',paid=$3<>'trial',paused=false,trial_start=CASE WHEN $3='trial' THEN now() ELSE NULL END,trial_end=CASE WHEN $3='trial' THEN now()+interval '5 days' ELSE NULL END WHERE jid=$1",[x.jid,address,x.plan]);}
+ else await c.query("UPDATE bot_panel_groups SET client_email=NULL,client_plan=NULL,client_until=NULL,client_paused=false,disabled_commands='{}' WHERE jid=$1",[x.jid]);
+ await c.query('INSERT INTO bot_panel_audit(actor,action,target) VALUES($1,$2,$3)',[u.id,'client_'+x.action,x.jid]);await c.query('COMMIT');return reply(200,{ok:true});
+ }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
+ }
  if(path==='/api/admin/group'&&validJid(x.jid)&&x.action==='leave'){
  const c=await db.connect();try{await c.query('BEGIN');const {rows:[g]}=await c.query('SELECT present FROM bot_panel_groups WHERE jid=$1 FOR UPDATE',[x.jid]);if(!g?.present){await c.query('ROLLBACK');return reply(409,{error:'Grupo não está detectado.'});}const job=await c.query("INSERT INTO bot_panel_leave(id,jid) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING id",[randomUUID(),x.jid]);if(job.rowCount)await c.query("INSERT INTO bot_panel_audit(actor,action,target) VALUES($1,'leave_requested',$2)",[u.id,x.jid]);await c.query('COMMIT');return reply(200,{ok:true});}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
  }
@@ -55,4 +72,17 @@ export async function adminRoutes({req,path,reply,db,user,body,origin}){
   const c=await db.connect();try{await c.query('BEGIN');const result=await c.query('UPDATE bot_panel_groups SET '+updates[x.action]+' WHERE jid=$1',[x.jid]);if(!result.rowCount){await c.query('ROLLBACK');return reply(404,{error:'Grupo não encontrado.'});}await c.query('INSERT INTO bot_panel_audit(actor,action,target) VALUES($1,$2,$3)',[u.id,x.action,x.jid]);await c.query('COMMIT');}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}return reply(200,{ok:true});
  }
  return reply(404,{error:'Não encontrado.'});
+}
+
+const clientCommands=['ping','menu','play','figaudio','figfrase','velha','quiz','aura','provavel','clima','cep','tomp3','ocr','removerfundo'];
+export async function hasClient(db,u){if(!u?.google_sub||!u.verified_at)return false;await init(db);const r=await db.query('SELECT 1 FROM bot_panel_groups WHERE client_email=$1 LIMIT 1',[u.email.toLowerCase()]);return !!r.rowCount;}
+const clientActive="(NOT paused AND ((client_plan='buy' AND paid) OR (client_plan='rent' AND paid AND client_until>now()) OR (client_plan='trial' AND NOT paid AND trial_end>now())))";
+async function clientRoutes({req,path,reply,db,u,body,origin}){
+ if(!u?.google_sub||!u.verified_at)return reply(403,{error:'Entre com sua conta Google.'});
+ await init(db);const email=u.email.toLowerCase();
+ if(path==='/api/client/dashboard'&&req.method==='GET'){const {rows:groups}=await db.query('SELECT jid,name,commands,elapsed_ms,heavy,last_command,present,client_plan,client_until,trial_end,client_paused,disabled_commands,'+clientActive+' AS active FROM bot_panel_groups WHERE client_email=$1 ORDER BY name',[email]);return reply(200,{name:u.full_name||u.username,groups,commands:clientCommands});}
+ if(path!='/api/client/settings'||req.method!=='POST'||req.headers.origin!==origin)return reply(403,{error:'Operação não autorizada.'});
+ const x=await body(req);if(!validJid(x.jid)||typeof x.paused!=='boolean'||!Array.isArray(x.disabled)||x.disabled.some(v=>!clientCommands.includes(v)))return reply(400,{error:'Configuração inválida.'});
+ const r=await db.query('UPDATE bot_panel_groups SET client_paused=$3,disabled_commands=$4 WHERE jid=$1 AND client_email=$2 AND present AND '+clientActive+' RETURNING jid',[x.jid,email,x.paused,[...new Set(x.disabled)]]);
+ if(!r.rowCount)return reply(403,{error:'Grupo sem acesso ativo ou não vinculado à sua conta.'});return reply(200,{ok:true});
 }
