@@ -1,0 +1,3 @@
+# Autenticação em produção
+
+Defina DATABASE_URL (Neon), APP_SECRET (64 caracteres hexadecimais), APP_ORIGIN (origem HTTPS canônica sem barra final). OAuth: GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET, callback APP_ORIGIN/api/auth/google/callback. SMTP: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM. Sem SMTP, Google pode funcionar, mas cadastro e recuperação por e-mail ficam indisponíveis. Execute npm run test:db antes da publicação; GET /api/health verifica acesso à tabela de usuários e presença de configuração de provedores, não entrega real de e-mail nem validade das credenciais OAuth. Teste cadastro, confirmação, login, logout, recuperação, OAuth e acesso não autenticado a /api/execute. Não publique .env. O e-mail de confirmação não é 2FA em todos os logins.
