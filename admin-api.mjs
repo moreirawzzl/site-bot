@@ -21,11 +21,11 @@ export async function adminRoutes({req,path,reply,db,user,body,origin}){
   const status={connection:['online','offline','connecting','stopped','qr'].includes(x.connection)?x.connection:'offline',rss:num(x.rss),uptime:num(x.uptime),worker:Boolean(x.worker),version:clean(x.version,40)};
   const groups=Array.isArray(x.groups)?x.groups.slice(0,50):[];
   const c=await db.connect();try{await c.query('BEGIN');await c.query("INSERT INTO bot_panel_status(id,payload,seen_at) VALUES(1,$1,now()) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,seen_at=now()",[JSON.stringify(status)]);
-  if(x.inventoryStart===true)await c.query('UPDATE bot_panel_groups SET present=false');
   for(const g of groups){if(!validJid(g?.jid))continue;const last=Number.isFinite(g.last)&&g.last>0&&g.last<=Date.now()+60000?new Date(g.last):null;await c.query(`INSERT INTO bot_panel_groups(jid,name,commands,elapsed_ms,heavy,last_command,present) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(jid) DO UPDATE SET name=CASE WHEN excluded.name='' THEN bot_panel_groups.name ELSE excluded.name END,commands=GREATEST(bot_panel_groups.commands,excluded.commands),elapsed_ms=GREATEST(bot_panel_groups.elapsed_ms,excluded.elapsed_ms),heavy=GREATEST(bot_panel_groups.heavy,excluded.heavy),last_command=GREATEST(bot_panel_groups.last_command,excluded.last_command),present=CASE WHEN $8 THEN excluded.present ELSE bot_panel_groups.present END,seen_at=now()`,[g.jid,clean(g.name),num(g.commands),num(g.elapsed),num(g.heavy),last,g.present!==false,x.inventory===true]);}
   const {rows:[control]}=await c.query('SELECT running,revision FROM bot_panel_control WHERE id=1');
-  const {rows:blocked}=await c.query('SELECT jid FROM bot_panel_groups WHERE paused OR (NOT paid AND trial_end<=now())');
-  await c.query('COMMIT');return reply(200,{control,blocked:blocked.map(g=>g.jid)});
+  const {rows:policies}=await c.query('SELECT jid,paused,paid,trial_end FROM bot_panel_groups WHERE paused OR trial_end IS NOT NULL');
+  const blocked=policies.filter(g=>g.paused||(!g.paid&&g.trial_end&&new Date(g.trial_end)<=new Date()));
+  await c.query('COMMIT');return reply(200,{control,blocked:blocked.map(g=>g.jid),policies:policies.map(g=>({jid:g.jid,paused:g.paused,paid:g.paid,trialEnd:g.trial_end?new Date(g.trial_end).getTime():null}))});
   }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
  }
  const u=await user(req);if(!isAdmin(u))return reply(403,{error:'Acesso exclusivo do administrador.'});
