@@ -75,7 +75,7 @@ export async function adminRoutes({req,path,reply,db,user,body,origin}){
  return reply(404,{error:'Não encontrado.'});
 }
 
-const clientCommands=['ping','menu','play','figaudio','figfrase','velha','quiz','aura','provavel','clima','cep','tomp3','ocr','removerfundo'];
+const clientCommands=["ping","menu","play","figaudio","figfrase","velha","quiz","aura","provavel","clima","cep","tomp3","ocr","removerfundo","fig","sticker","frase","quote","togif","toimg","spotify","mp4","qrcode","lerqrcode","traduzir","pdf","zip","extrairpdf","traduziraudio","resumiraudio","pesquisar","cotacao","ranking","pontos","rankaura","roubaraura","perfil","enquete","regras","pergunta","desculpa","oraculo","tribunal","caos","ddd","dicionario","noticias","resumo","transcrever","lembrete","agendar","gerarlink"];
 export async function hasClient(db,u){if(!u?.google_sub||!u.verified_at)return false;await init(db);const r=await db.query('SELECT 1 FROM bot_panel_groups WHERE client_email=$1 LIMIT 1',[u.email.toLowerCase()]);return !!r.rowCount;}
 const clientActive="(NOT paused AND ((client_plan='buy' AND paid) OR (client_plan='rent' AND paid AND client_until>now()) OR (client_plan='trial' AND NOT paid AND trial_end>now())))";
 async function clientRoutes({req,path,reply,db,u,body,origin}){
@@ -92,6 +92,19 @@ async function clientRoutes({req,path,reply,db,u,body,origin}){
  for(const k of ['welcome','goodbye','antilink','antiflood','resenha']){if(typeof v[k]!=='boolean')return reply(400,{error:'Opção inválida.'});brand[k]=v[k];}
  if(typeof v.image!=='string'||v.image.length>240000||v.image&&!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v.image))return reply(400,{error:'Imagem inválida. Envie uma foto JPEG de até 175 KB.'});
  if(v.image){const bytes=Buffer.from(v.image.split(',')[1],'base64');if(bytes.length>175000||bytes.length<4||bytes[0]!==255||bytes[1]!==216||bytes.at(-2)!==255||bytes.at(-1)!==217)return reply(400,{error:'JPEG inválido.'});}brand.image=v.image;
+ const extra=v.customization||{};if(!extra||typeof extra!=='object'||Array.isArray(extra))return reply(400,{error:'Personalização inválida.'});
+ const clean=(val,max)=>typeof val==='string'&&val.length<=max&&!/[\u0000-\u0008\u000b-\u001f\u007f]/.test(val);
+ const customization={};for(const key of ['menuTitle','menuFooter','signature','unknownReply','disabledReply','linkWarning','floodWarning','rules']){const val=extra[key]??'';if(!clean(val,key==='rules'?1000:300))return reply(400,{error:'Texto inválido: '+key});customization[key]=val;}
+ const aliases=extra.aliases??[],custom=extra.custom??[],permissions=extra.permissions??{};
+ const validName=n=>typeof n==='string'&&/^[a-z][a-z0-9_-]{1,24}$/.test(n);
+ const reserved=new Set([...clientCommands,'iniciar','inciar','contratar','teste','voltar','cancelar','push','reiniciar','dono','premium','setprefix','setprefixgp','botligar','botdesligar','sair','moreira','andrade','ambos']);
+ if(!Array.isArray(aliases)||aliases.length>20||!Array.isArray(custom)||custom.length>20||!permissions||typeof permissions!=='object'||Array.isArray(permissions))return reply(400,{error:'Limite de personalizações atingido.'});
+ for(const x of aliases){if(!x||!validName(x.name)||reserved.has(x.name)||!clientCommands.includes(x.target)||['figaudio','agendar'].includes(x.target))return reply(400,{error:'Atalho inválido ou nome reservado.'});reserved.add(x.name);}
+ for(const x of custom){if(!x||!validName(x.name)||reserved.has(x.name)||!clean(x.reply,1000)||!x.reply.trim())return reply(400,{error:'Comando personalizado inválido ou reservado.'});reserved.add(x.name);}
+ if(Object.entries(permissions).some(([k,v])=>!clientCommands.includes(k)||!['all','admins'].includes(v)))return reply(400,{error:'Permissão inválida.'});
+ customization.aliases=aliases.map(x=>({name:x.name,target:x.target}));customization.custom=custom.map(x=>({name:x.name,reply:x.reply}));customization.permissions=permissions;
+ for(const [k,d] of Object.entries({initialAura:1000,dailyAura:500,facil:100,dificil:500,impossivel:1500,master:6000})){const n=extra[k]??d;if(!Number.isInteger(n)||n<0||n>1000000)return reply(400,{error:'Valor inválido: '+k});customization[k]=n;}
+ brand.customization=customization;
  const r=await db.query('UPDATE bot_panel_groups SET client_brand=$3 WHERE jid=$1 AND client_email=$2 AND present AND '+clientActive+' RETURNING jid',[x.jid,email,JSON.stringify(brand)]);
  if(!r.rowCount)return reply(403,{error:'Grupo sem acesso ativo ou não vinculado.'});return reply(200,{ok:true});
  }
