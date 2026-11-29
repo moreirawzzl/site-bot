@@ -7,17 +7,17 @@
       name="description"
       content="Conheça o BOT Paneleiro: administração de grupos, utilidades, ferramentas de áudio, mídia e diversão para WhatsApp."
     />
-    <meta name="theme-color" content="#17120F" />
+    <meta name="theme-color" content="#0b0a13" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="BOT Paneleiro — mais ritmo para o seu grupo" />
     <meta property="og:description" content="Administração, utilidades, mídia e diversão reunidas em um bot para WhatsApp." />
-    <meta property="og:image" content="assets/paneleiro-banner.svg" />
+    <meta property="og:image" content="https://mdrade.github.io/site-bot/assets/paneleiro-banner.svg" />
     <title>BOT Paneleiro — seu grupo em outro ritmo</title>
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
@@ -28,7 +28,18 @@
     <div class="page-glow page-glow--bottom" aria-hidden="true"></div>
 
     <header class="site-header">
-      <a class="brand" href="#inicio" aria-label="BOT Paneleiro, início"><img class="brand-logo brand-logo-dark" src="assets/logo-horizontal-escuro.svg" alt="BOT Paneleiro"><img class="brand-logo brand-logo-light" src="assets/logo-horizontal-claro.svg" alt="BOT Paneleiro"></a>
+      <a class="brand" href="#inicio" aria-label="BOT Paneleiro, início">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M11 29V11h9c5.1 0 8.2 2.7 8.2 7.1s-3.1 7.1-8.2 7.1h-4.5V29H11Zm4.5-7.7h4.3c2.5 0 3.8-1.1 3.8-3.2s-1.3-3.2-3.8-3.2h-4.3v6.4Z" fill="currentColor" />
+            <circle cx="31.5" cy="11.5" r="3.5" fill="#C4F36B" />
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>PANELEIRO</strong>
+          <small>BOT PARA WHATSAPP</small>
+        </span>
+      </a>
 
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menu">
         <span></span><span></span>
@@ -71,7 +82,7 @@
           <div class="chat-window">
             <div class="chat-topbar">
               <div class="chat-back" aria-hidden="true">‹</div>
-              <div class="chat-avatar"><img src="assets/favicon.svg" alt=""><span></span></div>
+              <div class="chat-avatar">P<span></span></div>
               <div class="chat-heading"><strong>BOT Paneleiro</strong><small>prévia ilustrativa</small></div>
               <div class="chat-more" aria-hidden="true">•••</div>
             </div>
@@ -79,7 +90,7 @@
               <div class="chat-date">HOJE</div>
               <div class="chat-bubble chat-bubble--user">.menu <span>10:42</span></div>
               <div class="chat-bubble chat-bubble--bot">
-                <div class="bot-greeting"><span class="tiny-brand"><img src="assets/favicon.svg" alt=""></span> Oi! O que vamos fazer hoje?</div>
+                <div class="bot-greeting"><span class="tiny-brand">P</span> Oi! O que vamos fazer hoje?</div>
                 <div class="chat-divider"></div>
                 <div class="menu-option"><span class="option-icon option-icon--purple">⌘</span><span><b>Administração</b><small>Ferramentas para o grupo</small></span><i>›</i></div>
                 <div class="menu-option"><span class="option-icon option-icon--lime">▧</span><span><b>Mídias e utilidades</b><small>Mais possibilidades na conversa</small></span><i>›</i></div>
@@ -237,7 +248,10 @@
     </main>
 
     <footer class="site-footer section-wrap">
-      <a class="brand brand--footer" href="#inicio" aria-label="BOT Paneleiro, voltar ao início"><img class="brand-logo brand-logo-dark" src="assets/logo-horizontal-escuro.svg" alt="BOT Paneleiro"><img class="brand-logo brand-logo-light" src="assets/logo-horizontal-claro.svg" alt="BOT Paneleiro"></a>
+      <a class="brand brand--footer" href="#inicio" aria-label="BOT Paneleiro, voltar ao início">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M11 29V11h9c5.1 0 8.2 2.7 8.2 7.1s-3.1 7.1-8.2 7.1h-4.5V29H11Zm4.5-7.7h4.3c2.5 0 3.8-1.1 3.8-3.2s-1.3-3.2-3.8-3.2h-4.3v6.4Z" fill="currentColor"/><circle cx="31.5" cy="11.5" r="3.5" fill="#C4F36B"/></svg></span>
+        <span class="brand-copy"><strong>PANELEIRO</strong><small>BOT PARA WHATSAPP</small></span>
+      </a>
       <p>Uma conversa de cada vez. <span>© <span id="year"></span> BOT Paneleiro</span></p>
       <a class="back-top" href="#inicio">Voltar ao topo <span aria-hidden="true">↑</span></a>
     </footer>
