@@ -81,20 +81,21 @@ const clientCommands=["ping","menu","play","figaudio","figfrase","velha","quiz",
 export async function hasClient(db,u){if(!u?.google_sub||!u.verified_at)return false;await init(db);const r=await db.query('SELECT 1 FROM bot_panel_groups WHERE client_email=$1 LIMIT 1',[u.email.toLowerCase()]);return !!r.rowCount;}
 const clientActive="(NOT paused AND ((client_plan='buy' AND paid) OR (client_plan='rent' AND paid AND client_until>now()) OR (client_plan='trial' AND NOT paid AND trial_end>now())))";
 async function clientRoutes({req,path,reply,db,u,body,origin}){
- if(!u?.google_sub||!u.verified_at)return reply(403,{error:'Entre com sua conta Google.'});
+ if(!u?.google_sub||!u.verified_at||typeof u.email!=='string'||!u.email)return reply(403,{error:'Entre com sua conta Google.'});
  await init(db);const email=u.email.toLowerCase();
  if(path==='/api/client/dashboard'&&req.method==='GET'){const {rows:groups}=await db.query('SELECT jid,name,commands,elapsed_ms,heavy,last_command,present,client_plan,client_until,trial_end,client_paused,disabled_commands,client_brand,'+clientActive+' AS active FROM bot_panel_groups WHERE client_email=$1 ORDER BY name',[email]);return reply(200,{name:u.full_name||u.username,groups,commands:clientCommands});}
  if(path!='/api/client/settings'||req.method!=='POST'||req.headers.origin!==origin)return reply(403,{error:'Operação não autorizada.'});
  const x=await body(req);
+ if(!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>!['jid','brand','paused','disabled'].includes(k))||(Object.hasOwn(x,'brand')&&(Object.hasOwn(x,'paused')||Object.hasOwn(x,'disabled'))))return reply(400,{error:'Configuração inválida.'});
  if(x.brand!==undefined){
- const v=x.brand;if(!v||typeof v!=='object'||Array.isArray(v)||!validJid(x.jid))return reply(400,{error:'Configuração inválida.'});
+ const v=x.brand;if(!v||typeof v!=='object'||Array.isArray(v)||!validJid(x.jid)||Object.keys(v).some(k=>!['name','description','welcomeText','goodbyeText','currency','prefix','welcome','goodbye','antilink','antiflood','resenha','image','customization'].includes(k)))return reply(400,{error:'Configuração inválida.'});
  const brand={};for(const [key,max] of Object.entries({name:40,description:160,welcomeText:400,goodbyeText:400,currency:24})){if(typeof v[key]!=='string'||v[key].length>max||/[\u0000-\u001f\u007f]/.test(v[key]))return reply(400,{error:'Texto inválido: '+key});brand[key]=v[key].trim();}
  if(brand.currency&&!/^[\p{L}\p{N}][\p{L}\p{N} -]{1,23}$/u.test(brand.currency))return reply(400,{error:'Moeda: use de 2 a 24 letras, números ou espaços.'});
  if(typeof v.prefix!=='string'||!['.','!','/','#','?','+','-',''].includes(v.prefix))return reply(400,{error:'Prefixo inválido.'});brand.prefix=v.prefix;
  for(const k of ['welcome','goodbye','antilink','antiflood','resenha']){if(typeof v[k]!=='boolean')return reply(400,{error:'Opção inválida.'});brand[k]=v[k];}
  if(typeof v.image!=='string'||v.image.length>240000||v.image&&!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v.image))return reply(400,{error:'Imagem inválida. Envie uma foto JPEG de até 175 KB.'});
  if(v.image){const bytes=Buffer.from(v.image.split(',')[1],'base64');if(bytes.length>175000||bytes.length<4||bytes[0]!==255||bytes[1]!==216||bytes.at(-2)!==255||bytes.at(-1)!==217)return reply(400,{error:'JPEG inválido.'});}brand.image=v.image;
- const extra=v.customization??{};if(!extra||typeof extra!=='object'||Array.isArray(extra))return reply(400,{error:'Personalização inválida.'});
+ const extra=v.customization??{};if(!extra||typeof extra!=='object'||Array.isArray(extra)||Object.keys(extra).some(k=>!['menuTitle','menuFooter','signature','unknownReply','disabledReply','linkWarning','floodWarning','rules','aliases','custom','permissions','initialAura','dailyAura','facil','dificil','impossivel','master'].includes(k)))return reply(400,{error:'Personalização inválida.'});
  const clean=(val,max)=>typeof val==='string'&&val.length<=max&&!/[\u0000-\u0008\u000b-\u001f\u007f]/.test(val);
  const customization={};for(const key of ['menuTitle','menuFooter','signature','unknownReply','disabledReply','linkWarning','floodWarning','rules']){const val=extra[key]??'';if(!clean(val,key==='rules'?1000:300))return reply(400,{error:'Texto inválido: '+key});customization[key]=val;}
  const aliases=extra.aliases??[],custom=extra.custom??[],permissions=extra.permissions??{};
