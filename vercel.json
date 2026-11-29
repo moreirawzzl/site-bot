@@ -24,6 +24,10 @@
     {
       "source": "/cliente",
       "destination": "/cliente.html"
+    },
+    {
+      "source": "/demo-cliente",
+      "destination": "/demo-cliente.html"
     }
   ],
   "headers": [
