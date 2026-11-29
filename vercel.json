@@ -14,6 +14,10 @@
       "destination": "/api/dispatch?__route=:path*"
     },
     {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
       "source": "/converse",
       "destination": "/converse.html"
     }

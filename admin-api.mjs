@@ -1,0 +1,50 @@
+import {timingSafeEqual} from 'node:crypto';
+const email=(process.env.ADMIN_EMAIL||'').trim().toLowerCase();
+export const isAdmin=u=>Boolean(email&&u?.verified_at&&u?.google_sub&&u?.email?.toLowerCase()===email);
+const schema=`
+CREATE TABLE IF NOT EXISTS bot_panel_control(id integer PRIMARY KEY CHECK(id=1),running boolean NOT NULL DEFAULT true,revision integer NOT NULL DEFAULT 0,updated_at timestamptz NOT NULL DEFAULT now());
+INSERT INTO bot_panel_control(id) VALUES(1) ON CONFLICT DO NOTHING;
+CREATE TABLE IF NOT EXISTS bot_panel_status(id integer PRIMARY KEY CHECK(id=1),payload jsonb NOT NULL,seen_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS bot_panel_groups(jid text PRIMARY KEY,name text NOT NULL,commands bigint NOT NULL DEFAULT 0,elapsed_ms bigint NOT NULL DEFAULT 0,heavy bigint NOT NULL DEFAULT 0,last_command timestamptz,seen_at timestamptz NOT NULL DEFAULT now(),present boolean NOT NULL DEFAULT true,trial_start timestamptz,trial_end timestamptz,paid boolean NOT NULL DEFAULT false,paused boolean NOT NULL DEFAULT false);
+CREATE TABLE IF NOT EXISTS bot_panel_audit(id bigserial PRIMARY KEY,actor uuid,action text NOT NULL,target text,created_at timestamptz NOT NULL DEFAULT now());
+`;
+let initialized;function init(db){return initialized||(initialized=db.query(schema).catch(e=>{initialized=null;throw e;}));}
+const validJid=s=>typeof s==='string'&&/^\d+(?:-\d+)?@g\.us$/.test(s)&&s.length<100;
+const num=x=>Number.isSafeInteger(x)&&x>=0?Math.min(x,1e12):0;
+const clean=(x,n=100)=>String(x??'').replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,n);
+function bridgeAuth(req){const secret=process.env.BOT_BRIDGE_SECRET||'';const supplied=req.headers.authorization||'';const expected='Bearer '+secret;return /^[a-f0-9]{64}$/i.test(secret)&&typeof supplied==='string'&&Buffer.byteLength(supplied)===Buffer.byteLength(expected)&&timingSafeEqual(Buffer.from(supplied),Buffer.from(expected));}
+export async function adminRoutes({req,path,reply,db,user,body,origin}){
+ if(path==='/api/bridge/poll'){
+  if(req.method!=='POST'||!bridgeAuth(req))return reply(401,{error:'Não autorizado.'});
+  await init(db);
+  const x=await body(req);
+  const status={connection:['online','offline','connecting','stopped','qr'].includes(x.connection)?x.connection:'offline',rss:num(x.rss),uptime:num(x.uptime),worker:Boolean(x.worker),version:clean(x.version,40)};
+  const groups=Array.isArray(x.groups)?x.groups.slice(0,50):[];
+  const c=await db.connect();try{await c.query('BEGIN');await c.query("INSERT INTO bot_panel_status(id,payload,seen_at) VALUES(1,$1,now()) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,seen_at=now()",[JSON.stringify(status)]);
+  if(x.inventoryStart===true)await c.query('UPDATE bot_panel_groups SET present=false');
+  for(const g of groups){if(!validJid(g?.jid))continue;const last=Number.isFinite(g.last)&&g.last>0&&g.last<=Date.now()+60000?new Date(g.last):null;await c.query(`INSERT INTO bot_panel_groups(jid,name,commands,elapsed_ms,heavy,last_command,present) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(jid) DO UPDATE SET name=CASE WHEN excluded.name='' THEN bot_panel_groups.name ELSE excluded.name END,commands=GREATEST(bot_panel_groups.commands,excluded.commands),elapsed_ms=GREATEST(bot_panel_groups.elapsed_ms,excluded.elapsed_ms),heavy=GREATEST(bot_panel_groups.heavy,excluded.heavy),last_command=GREATEST(bot_panel_groups.last_command,excluded.last_command),present=CASE WHEN $8 THEN excluded.present ELSE bot_panel_groups.present END,seen_at=now()`,[g.jid,clean(g.name),num(g.commands),num(g.elapsed),num(g.heavy),last,g.present!==false,x.inventory===true]);}
+  const {rows:[control]}=await c.query('SELECT running,revision FROM bot_panel_control WHERE id=1');
+  const {rows:blocked}=await c.query('SELECT jid FROM bot_panel_groups WHERE paused OR (NOT paid AND trial_end<=now())');
+  await c.query('COMMIT');return reply(200,{control,blocked:blocked.map(g=>g.jid)});
+  }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
+ }
+ const u=await user(req);if(!isAdmin(u))return reply(403,{error:'Acesso exclusivo do administrador.'});
+ await init(db);
+ if(path==='/api/admin/dashboard'&&req.method==='GET'){
+  const {rows:[control]}=await db.query('SELECT running,revision,updated_at FROM bot_panel_control WHERE id=1');
+  const {rows:[status]}=await db.query('SELECT payload,seen_at FROM bot_panel_status WHERE id=1');
+  const {rows:groups}=await db.query("SELECT *,CASE WHEN paused THEN 'paused' WHEN paid THEN 'paid' WHEN trial_end IS NULL THEN 'unassigned' WHEN trial_end>now() THEN 'trial' ELSE 'expired' END AS access FROM bot_panel_groups ORDER BY commands DESC");
+  const {rows:audit}=await db.query('SELECT action,target,created_at FROM bot_panel_audit ORDER BY id DESC LIMIT 30');
+  return reply(200,{control,status:status||null,groups,audit});
+ }
+ if(req.method!=='POST'||req.headers.origin!==origin)return reply(403,{error:'Origem não autorizada.'});
+ const x=await body(req);
+ if(path==='/api/admin/control'&&['start','stop','restart'].includes(x.action)){
+  const c=await db.connect();try{await c.query('BEGIN');await c.query("UPDATE bot_panel_control SET running=$1,revision=revision+CASE WHEN $2 THEN 1 ELSE 0 END,updated_at=now() WHERE id=1",[x.action!=='stop',x.action==='restart']);await c.query('INSERT INTO bot_panel_audit(actor,action) VALUES($1,$2)',[u.id,x.action]);await c.query('COMMIT');}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}return reply(200,{ok:true});
+ }
+ if(path==='/api/admin/group'&&validJid(x.jid)&&['trial','paid','pause','resume'].includes(x.action)){
+  const updates={trial:"trial_start=now(),trial_end=now()+interval '5 days',paid=false,paused=false",paid:'paid=true,paused=false',pause:'paused=true',resume:'paused=false'};
+  const c=await db.connect();try{await c.query('BEGIN');const result=await c.query('UPDATE bot_panel_groups SET '+updates[x.action]+' WHERE jid=$1',[x.jid]);if(!result.rowCount){await c.query('ROLLBACK');return reply(404,{error:'Grupo não encontrado.'});}await c.query('INSERT INTO bot_panel_audit(actor,action,target) VALUES($1,$2,$3)',[u.id,x.action,x.jid]);await c.query('COMMIT');}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}return reply(200,{ok:true});
+ }
+ return reply(404,{error:'Não encontrado.'});
+}
