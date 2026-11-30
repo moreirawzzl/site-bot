@@ -5,10 +5,26 @@
   "functions": {
     "api/dispatch.js": {
       "maxDuration": 60,
-      "includeFiles": "{game-bank.json,termo-palavras.json,catalog.json,admin.html,partner-admin.html,cliente.html,admin.js,partner-admin.js}"
+      "includeFiles": "{game-bank.json,termo-palavras.json,catalog.json,admin.html,partner-admin.html,cliente.html,admin.js,partner-admin.js,ops.html,ops.js}"
     }
   },
   "rewrites": [
+    {
+      "source": "/admin/operacoes",
+      "destination": "/api/dispatch?__page=admin/operacoes"
+    },
+    {
+      "source": "/ops.html",
+      "destination": "/api/dispatch?__page=ops.html"
+    },
+    {
+      "source": "/ops.js",
+      "destination": "/api/dispatch?__page=ops.js"
+    },
+    {
+      "source": "/perfil",
+      "destination": "/profile.html"
+    },
     {
       "source": "/admin",
       "destination": "/api/dispatch?__page=admin"
