@@ -424,3 +424,6 @@ h1 span, .section-intro h2 span, .faq-heading h2 span { color: var(--violet); }
 @media(max-width:1050px){.home-account{order:2}.account-dropdown{right:-40px}.account-trigger{max-width:150px}}
 @media(max-width:480px){.living-site .header-inner{width:calc(100% - 24px);gap:8px}.living-site .header-inner .brand-copy small{display:none}.account-trigger{max-width:110px;gap:5px;padding-right:6px}.account-trigger>svg{width:12px}.account-dropdown{position:fixed;top:74px;right:12px;left:12px;width:auto}.account-avatar{width:30px;height:30px}}
 @media(prefers-reduced-motion:reduce){.account-dropdown{animation:none}}
+
+.living-site .header-inner .main-nav .my-paneleiro-nav{color:var(--violet);font-weight:750;white-space:nowrap}.living-site .header-inner .main-nav .my-paneleiro-nav:hover{color:var(--ink)}
+@media(min-width:1051px) and (max-width:1400px){.living-site .header-inner:has(.my-paneleiro-nav:not([hidden])) .header-cta{display:none}.living-site .header-inner:has(.my-paneleiro-nav:not([hidden])) .mobile-robot-link{display:block}.living-site .header-inner:has(.my-paneleiro-nav:not([hidden])) .main-nav{gap:10px}}
