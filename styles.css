@@ -374,3 +374,22 @@ h1 span, .section-intro h2 span, .faq-heading h2 span { color: var(--violet); }
 :root{--brand-purple:#b69aff;--brand-purple-deep:#8150df;--lime:var(--brand-purple);--bg:#09090b;--bg-soft:#111014;--surface:#19171e;--surface-light:#24212b;--ink:#fff}
 [data-theme=light]{--brand-purple:#6842af;--brand-purple-deep:#5930a1;--lime:#6842af;--bg:#faf9fc;--bg-soft:#f4f1f8;--surface:#fff;--surface-light:#ede7f6;--ink:#17121e;--muted:#5f566d;--line:#e2d9ee;--violet:#6842af;--violet-bright:#5930a1}
 [data-theme=light] .button--primary{background:#6842af;color:#fff}
+
+/* Moving cosmic background: fixed behind the content, never intercepts clicks. */
+.living-site .motion-world{background:radial-gradient(ellipse at 50% 30%,#171020 0%,#09090b 72%);isolation:isolate}
+.motion-ribbons{position:absolute;inset:-35%;background:conic-gradient(from 35deg at 50% 50%,transparent 0deg,#7c3aed00 35deg,#7c3aed70 62deg,#b69aff32 82deg,transparent 112deg,transparent 190deg,#a855f75c 220deg,#5125b15c 247deg,transparent 280deg);filter:blur(58px);opacity:.7;animation:cosmic-turn 24s linear infinite;will-change:transform}
+.motion-stars{position:absolute;inset:-60px;background-image:radial-gradient(circle,#fff9 1px,transparent 1.5px),radial-gradient(circle,#b69affaa 1px,transparent 2px);background-size:137px 163px,223px 191px;background-position:12px 35px,80px 50px;opacity:.36;animation:star-drift 15s linear infinite}
+.living-site .motion-grid{opacity:.8;animation:grid-drift 9s linear infinite}
+.living-site .motion-aurora{opacity:.43;filter:blur(80px);animation:cosmic-orbit 13s ease-in-out infinite alternate}
+.living-site .aurora-b{animation-duration:17s;animation-delay:-6s}
+.living-site .aurora-c{animation-duration:21s;animation-delay:-11s}
+#particle-field{z-index:2}
+@keyframes cosmic-turn{from{transform:rotate(0deg) scale(1.05)}to{transform:rotate(360deg) scale(1.05)}}
+@keyframes cosmic-orbit{0%{transform:translate3d(-8vw,-6vh,0) scale(.8)}50%{transform:translate3d(18vw,8vh,0) scale(1.14)}100%{transform:translate3d(-3vw,24vh,0) scale(.93)}}
+@keyframes star-drift{to{background-position:149px 198px,303px 241px}}
+[data-theme=light] .living-site .motion-world{background:radial-gradient(ellipse at 50% 30%,#e8ddff,#faf9fc 75%)}
+[data-theme=light] .motion-ribbons{opacity:.2}
+[data-theme=light] .living-site .motion-aurora{opacity:.12}
+[data-theme=light] .motion-stars{opacity:.12}
+@media(max-width:700px){.motion-ribbons{filter:blur(35px)}.living-site .motion-aurora{filter:blur(55px);opacity:.3}}
+@media(prefers-reduced-motion:reduce){.motion-ribbons,.motion-stars,.living-site .motion-grid,.living-site .motion-aurora{animation:none!important;will-change:auto}}
