@@ -50,7 +50,7 @@ interestForm?.addEventListener("submit", async (event) => {
   const name = String(formData.get("name") || "").trim();
   const interest = String(formData.get("interest") || "duvida");
   const note = String(formData.get("message") || "").trim();
-  const interestLabel = interest === "duvida" ? "conhecer melhor o projeto" : `conversar sobre ${interest}`;
+  const interestLabel = interest === "duvida" ? "conhecer melhor o projeto" : interest === "socio" ? "conversar sobre uma proposta de sociedade ou parceria" : `conversar sobre ${interest}`;
   const message = [
     `Olá! Meu nome é ${name} e gostaria de ${interestLabel} do BOT Paneleiro.`,
     note ? `\n\nMensagem: ${note}` : "",
@@ -82,7 +82,7 @@ document.querySelector("#year").textContent = new Date().getFullYear();
 
 // Preselect the offer chosen from the chat quota notice.
 const initialInterest=new URLSearchParams(window.location.search).get('interest');
-if(['compra','aluguel'].includes(initialInterest)){const select=document.querySelector('#interest');if(select)select.value=initialInterest;}
+if(['compra','aluguel','socio'].includes(initialInterest)){const select=document.querySelector('#interest');if(select)select.value=initialInterest;}
 
 const robotDialog=document.querySelector('#robot-login'),robotForm=document.querySelector('#robot-form'),robotStatus=document.querySelector('#robot-status');
 async function robotApi(path,body){const res=await fetch('/api/'+path,{credentials:'same-origin',cache:'no-store',...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});const result=await res.json();if(!res.ok)throw Error(result.error||'Não foi possível continuar.');return result;}
@@ -95,3 +95,17 @@ fetch('catalog.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(c=>
 const resetForm=document.querySelector('#robot-reset');function resetView(){resetForm.hidden=false;robotForm.hidden=true;document.querySelector('#robot-forgot').hidden=true;}document.querySelector('#robot-forgot').addEventListener('click',resetView);document.querySelector('#robot-send-code').addEventListener('click',async()=>{try{const j=await robotApi('password-reset/request',{email:resetForm.elements.email.value});robotStatus.textContent=j.message;}catch(e){robotStatus.textContent=e.message;}});resetForm.addEventListener('submit',async e=>{e.preventDefault();try{await robotApi('password-reset/confirm',Object.fromEntries(new FormData(resetForm)));resetForm.reset();resetForm.hidden=true;robotForm.hidden=false;document.querySelector('#robot-forgot').hidden=false;robotStatus.textContent='Senha redefinida. Entre novamente.';}catch(e){robotStatus.textContent=e.message;}});const authError=new URLSearchParams(location.search).get('authError');if(authError){robotDialog.showModal();if(authError==='reset')resetView();else robotStatus.textContent=({existing:'Já existe uma conta com esse e-mail. Entre com sua senha ou recupere o acesso.', 'google-config':'Login com Google ainda não configurado no servidor.',google:'Não foi possível autenticar com Google. Tente novamente.'})[authError]||'Não foi possível entrar.';}
 
 document.querySelectorAll('[data-password]').forEach(b=>b.addEventListener('click',()=>{const input=document.getElementById(b.dataset.password);input.type=input.type==='password'?'text':'password';b.textContent=input.type==='password'?'Mostrar':'Ocultar';}));
+
+/* Decorative animation only: no API calls, no personal data, no external runtime. */
+(()=>{
+ const canvas=document.querySelector('#particle-field');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ if(!canvas)return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ let width=0,height=0,particles=[],frame=0,last=0,mouse={x:-1000,y:-1000};
+ const resize=()=>{width=innerWidth;height=innerHeight;const dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);const n=Math.min(64,Math.max(18,Math.floor(width/24)));particles=Array.from({length:n},()=>({x:Math.random()*width,y:Math.random()*height,vx:(Math.random()-.5)*.36,vy:(Math.random()-.5)*.36,r:Math.random()*1.8+.6}));};
+ function draw(t){frame=0;if(reduced.matches||document.hidden)return;const dt=Math.min(2,(t-last)/16.67||1);last=t;ctx.clearRect(0,0,width,height);const light=document.documentElement.dataset.theme==='light';for(let i=0;i<particles.length;i++){const p=particles[i];p.x=(p.x+p.vx*dt+width)%width;p.y=(p.y+p.vy*dt+height)%height;ctx.fillStyle=light?'rgba(101,70,187,.4)':'rgba(196,243,107,.65)';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();for(let j=i+1;j<particles.length;j++){const q=particles[j],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<112){ctx.strokeStyle=light?'rgba(101,70,187,'+(.13*(1-d/112))+')':'rgba(169,151,255,'+(.23*(1-d/112))+')';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}}const d=Math.hypot(p.x-mouse.x,p.y-mouse.y);if(d<150){ctx.strokeStyle='rgba(150,190,70,'+(.35*(1-d/150))+')';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mouse.x,mouse.y);ctx.stroke();}}frame=requestAnimationFrame(draw);}
+ function sync(){if(frame)cancelAnimationFrame(frame);frame=0;if(!reduced.matches&&!document.hidden){last=performance.now();frame=requestAnimationFrame(draw);}else ctx.clearRect(0,0,width,height);}
+ resize();sync();addEventListener('resize',()=>{resize();sync();},{passive:true});addEventListener('pointermove',e=>{mouse={x:e.clientX,y:e.clientY};},{passive:true});document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
+ if('IntersectionObserver' in window&&!reduced.matches){const io=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){e.target.classList.add('motion-visible');io.unobserve(e.target);}},{threshold:.08});document.querySelectorAll('.section-intro,.feature-card,.offer-card,.step-item,.faq-item,.partner-card,.contact-card').forEach(el=>{el.classList.add('motion-reveal');io.observe(el);});}
+})();
