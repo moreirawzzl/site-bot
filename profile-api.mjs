@@ -2,7 +2,8 @@ import {createHash,timingSafeEqual} from 'node:crypto';
 import {isAdmin} from './admin-api.mjs';
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const validId=s=>typeof s==='string'&&/^\d{5,24}@(lid|s\.whatsapp\.net)$/.test(s);
-const emailOk=s=>typeof s==='string'&&/^[a-z0-9.+_-]{1,64}@gmail\.com$/i.test(s);
+export function gmailKey(s){if(typeof s!=='string')return null;const m=/^([a-z0-9]+(?:\.[a-z0-9]+)*)(?:\+[a-z0-9._-]+)?@gmail\.com$/i.exec(s.trim());if(!m||m[1].length>64||s.length>254)return null;const local=m[1].replace(/\./g,'').toLowerCase();return local.length>=6&&local.length<=30?local+'@gmail.com':null;}
+const emailOk=s=>!!gmailKey(s);
 const num=n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000000000;
 let ready;
 const init=db=>ready||(ready=db.query("CREATE TABLE IF NOT EXISTS player_links(user_id uuid PRIMARY KEY REFERENCES web_users(id) ON DELETE CASCADE,wa_id text UNIQUE NOT NULL,created_at timestamptz DEFAULT now(),stats jsonb NOT NULL DEFAULT '{}'); ALTER TABLE player_links ADD COLUMN IF NOT EXISTS avatar text; CREATE TABLE IF NOT EXISTS player_link_requests(code_hash text PRIMARY KEY,wa_id text NOT NULL,email text NOT NULL,expires_at timestamptz NOT NULL); CREATE INDEX IF NOT EXISTS player_requests_expiry ON player_link_requests(expires_at); CREATE TABLE IF NOT EXISTS player_controls(wa_id text PRIMARY KEY,blocked boolean NOT NULL,updated_at timestamptz DEFAULT now()); CREATE TABLE IF NOT EXISTS player_ops(id text PRIMARY KEY,command text NOT NULL,elapsed integer NOT NULL,failed boolean NOT NULL,created_at timestamptz DEFAULT now()); CREATE INDEX IF NOT EXISTS player_ops_date ON player_ops(created_at); CREATE TABLE IF NOT EXISTS player_control_audit(id bigserial PRIMARY KEY,actor uuid NOT NULL,wa_id text NOT NULL,blocked boolean NOT NULL,created_at timestamptz DEFAULT now())").catch(e=>{ready=null;throw e}));
@@ -21,7 +22,10 @@ export async function profileRoutes({req,path,reply,db,user,body,origin,rate}){
   if(!validId(x.waId))return reply(400,{error:'Identidade inválida.'});await rate('player-bot:'+x.waId,12,60);
   if(path.endsWith('/issue')){
    if(!emailOk(x.email)||typeof x.code!=='string'||!/^[a-f0-9]{32}$/.test(x.code))return reply(400,{error:'Dados inválidos.'});
-   await db.query('DELETE FROM player_link_requests WHERE expires_at<=now()');await db.query("INSERT INTO player_link_requests(code_hash,wa_id,email,expires_at) VALUES($1,$2,$3,now()+interval '10 minutes')",[hash(x.code),x.waId,x.email.toLowerCase()]);return reply(200,{ok:true});
+   const email=gmailKey(x.email);
+   const {rows:accounts}=await db.query("SELECT id FROM web_users WHERE google_sub IS NOT NULL AND verified_at IS NOT NULL AND regexp_replace(split_part(lower(email),'@',1),'[.]','','g')=split_part($1,'@',1) AND split_part(lower(email),'@',2)='gmail.com' LIMIT 2",[email]);
+   if(accounts.length!==1)return reply(422,{error:'Entre no site com esse Gmail pelo Google antes de solicitar o código.',code:'GOOGLE_LOGIN_REQUIRED'});
+   await db.query('DELETE FROM player_link_requests WHERE expires_at<=now()');await db.query("INSERT INTO player_link_requests(code_hash,wa_id,email,expires_at) VALUES($1,$2,$3,now()+interval '10 minutes')",[hash(x.code),x.waId,email]);return reply(200,{ok:true});
   }
   const stats=x.stats;if(!stats||typeof stats!=='object'||Array.isArray(stats)||Object.keys(stats).some(k=>!['aura','groups','blackjack','detetive','truco','xp','velha'].includes(k))||Object.values(stats).some(n=>!num(n)))return reply(400,{error:'Estatísticas inválidas.'});
   await db.query('UPDATE player_links SET stats=$2 WHERE wa_id=$1',[x.waId,JSON.stringify(stats)]);return reply(200,{ok:true});
@@ -42,5 +46,5 @@ export async function profileRoutes({req,path,reply,db,user,body,origin,rate}){
  if(path==='/api/profile/unlink'&&req.method==='POST'){await db.query('DELETE FROM player_links WHERE user_id=$1',[u.id]);return reply(200,{ok:true});}
  if(path!=='/api/profile/claim'||req.method!=='POST')return reply(404,{error:'Não encontrado.'});
  const x=await body(req);if(typeof x.code!=='string'||!/^[a-f0-9]{32}$/.test(x.code))return reply(400,{error:'Código inválido.'});
- const c=await db.connect();try{await c.query('BEGIN');const {rows:[p]}=await c.query('DELETE FROM player_link_requests WHERE code_hash=$1 AND email=$2 AND expires_at>now() RETURNING wa_id',[hash(x.code),u.email.toLowerCase()]);if(!p){await c.query('ROLLBACK');return reply(400,{error:'Código expirado ou Gmail diferente.'});}const result=await c.query('INSERT INTO player_links(user_id,wa_id) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING user_id',[u.id,p.wa_id]);if(!result.rowCount){await c.query('ROLLBACK');return reply(409,{error:'Conta ou WhatsApp já vinculado. Desvincule primeiro.'});}await c.query('DELETE FROM player_link_requests WHERE wa_id=$1',[p.wa_id]);await c.query('COMMIT');return reply(200,{ok:true});}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
+ const c=await db.connect();try{await c.query('BEGIN');const {rows:[p]}=await c.query('DELETE FROM player_link_requests WHERE code_hash=$1 AND email=$2 AND expires_at>now() RETURNING wa_id',[hash(x.code),gmailKey(u.email)]);if(!p){await c.query('ROLLBACK');return reply(400,{error:'Código expirado ou Gmail diferente.'});}const result=await c.query('INSERT INTO player_links(user_id,wa_id) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING user_id',[u.id,p.wa_id]);if(!result.rowCount){await c.query('ROLLBACK');return reply(409,{error:'Conta ou WhatsApp já vinculado. Desvincule primeiro.'});}await c.query('DELETE FROM player_link_requests WHERE wa_id=$1',[p.wa_id]);await c.query('COMMIT');return reply(200,{ok:true});}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
 }

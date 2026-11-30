@@ -1,6 +1,8 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {profileRoutes} from '../profile-api.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {profileRoutes,gmailKey} from '../profile-api.mjs';
 const origin='https://example.test',u={id:'00000000-0000-4000-8000-000000000001',email:'a@gmail.com',google_sub:'ga',verified_at:new Date()};
 let queries=[];const db={query:async(sql,args)=>{queries.push({sql,args});return {rows:[],rowCount:0};}};
 async function call({path='/api/profile/avatar',account=u,method='POST',headers={origin},input={avatar:null}}={}){let result;await profileRoutes({req:{method,headers},path,reply:(status,data)=>{result={status,data}},db,user:async()=>account,body:async()=>input,origin,rate:async()=>{}});return result;}
 test('profile requires verified Google and same origin',async()=>{assert.equal((await call({account:null})).status,403);assert.equal((await call({account:{...u,google_sub:null}})).status,403);assert.equal((await call({headers:{origin:'https://evil.test'}})).status,403);assert.equal((await call({path:'/api/profile/admin',method:'GET'})).status,404);assert.equal((await call({path:'/api/profile/issue',headers:{}})).status,401);});
 test('avatar validation and scoped write',async()=>{for(const avatar of ['https://example.test/a.jpg','data:image/svg+xml;base64,AAAA','data:image/jpeg;base64,AAAA',{},'x'.repeat(60001)])assert.equal((await call({input:{avatar}})).status,400);assert.equal((await call()).status,403);const q=queries.at(-1);assert.match(q.sql,/WHERE user_id=\$1/);assert.equal(q.args[0],u.id);});
+
+test('Gmail format and canonical aliases',()=>{assert.equal(gmailKey('Nome.Teste+arena@gmail.com'),'nometeste@gmail.com');for(const e of ['abc@gmail.com','nome..teste@gmail.com','nome_teste@gmail.com','nome-teste@gmail.com','nome@gmail.co','nome@outlook.com'])assert.equal(gmailKey(e),null);});
