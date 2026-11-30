@@ -67,7 +67,7 @@ export async function handle(req,res){
   res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive');
   if(!tokenFrom(req))return reply(404,{error:'Não encontrado.'});
   await rate('private-page:'+clientIP(req),60,60);const u=await user(req);
-  if(file==='cliente.html'?(!u||!(await hasClient(db,u))):!isAdmin(u))return reply(404,{error:'Não encontrado.'});
+  if(file==='cliente.html'?(!u||(!isAdmin(u)&&!(await hasClient(db,u)))):!isAdmin(u))return reply(404,{error:'Não encontrado.'});
  }
  const canonical={'/index.html':'/','/converse.html':'/converse','/demo-cliente.html':'/demo-cliente','/partner.html':'/socio','/admin.html':'/admin','/partner-admin.html':'/admin/socios','/cliente.html':'/cliente'}[path];
  if(canonical)return redirect(res,canonical+requestUrl.search);

@@ -77,13 +77,13 @@ export async function adminRoutes({req,path,reply,db,user,body,origin,rate}){
  return reply(404,{error:'Não encontrado.'});
 }
 
-const clientCommands=["ping","menu","play","figaudio","figfrase","velha","quiz","aura","provavel","clima","cep","tomp3","ocr","removerfundo","fig","sticker","frase","quote","togif","toimg","spotify","mp4","qrcode","lerqrcode","traduzir","pdf","zip","extrairpdf","traduziraudio","resumiraudio","pesquisar","cotacao","ranking","pontos","rankaura","roubaraura","perfil","enquete","regras","pergunta","desculpa","oraculo","tribunal","caos","ddd","dicionario","noticias","resumo","transcrever","lembrete","agendar","gerarlink"];
+const clientCommands=["ping","menu","play","figaudio","figfrase","velha","quiz","aura","provavel","clima","cep","tomp3","ocr","removerfundo","fig","sticker","frase","quote","togif","toimg","spotify","mp4","qrcode","lerqrcode","traduzir","pdf","zip","extrairpdf","traduziraudio","resumiraudio","pesquisar","cotacao","ranking","pontos","rankaura","roubaraura","perfil","enquete","regras","pergunta","desculpa","oraculo","tribunal","caos","ddd","dicionario","noticias","resumo","transcrever","lembrete","agendar","gerarlink","blackjack","truco","detetive","link","termo","stop","memoria","cacapalavras","bandeira","adivinhe","charada","contrarelogio","enigma","quiz_animais","batalha","duelojjk","campeonato","feedback","sugestao"];
 export async function hasClient(db,u){if(!u?.google_sub||!u.verified_at)return false;await init(db);const r=await db.query('SELECT 1 FROM bot_panel_groups WHERE client_email=$1 LIMIT 1',[u.email.toLowerCase()]);return !!r.rowCount;}
 const clientActive="(NOT paused AND ((client_plan='buy' AND paid) OR (client_plan='rent' AND paid AND client_until>now()) OR (client_plan='trial' AND NOT paid AND trial_end>now())))";
 async function clientRoutes({req,path,reply,db,u,body,origin}){
  if(!u?.google_sub||!u.verified_at||typeof u.email!=='string'||!u.email)return reply(403,{error:'Entre com sua conta Google.'});
- await init(db);const email=u.email.toLowerCase();
- if(path==='/api/client/dashboard'&&req.method==='GET'){const {rows:groups}=await db.query('SELECT jid,name,commands,elapsed_ms,heavy,last_command,present,client_plan,client_until,trial_end,client_paused,disabled_commands,client_brand,'+clientActive+' AS active FROM bot_panel_groups WHERE client_email=$1 ORDER BY name',[email]);return reply(200,{name:u.full_name||u.username,groups,commands:clientCommands});}
+ await init(db);const email=u.email.toLowerCase(),admin=isAdmin(u);
+ if(path==='/api/client/dashboard'&&req.method==='GET'){const {rows:groups}=await db.query('SELECT jid,name,commands,elapsed_ms,heavy,last_command,present,client_plan,client_until,trial_end,client_paused,disabled_commands,client_brand,'+(admin?'present':clientActive)+' AS active FROM bot_panel_groups WHERE ($2::boolean AND present) OR client_email=$1 ORDER BY name',[email,admin]);return reply(200,{name:u.full_name||u.username,admin,groups,commands:clientCommands});}
  if(path!='/api/client/settings'||req.method!=='POST'||req.headers.origin!==origin)return reply(403,{error:'Operação não autorizada.'});
  const x=await body(req);
  if(!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>!['jid','brand','paused','disabled'].includes(k))||(Object.hasOwn(x,'brand')&&(Object.hasOwn(x,'paused')||Object.hasOwn(x,'disabled'))))return reply(400,{error:'Configuração inválida.'});
@@ -108,10 +108,10 @@ async function clientRoutes({req,path,reply,db,u,body,origin}){
  customization.aliases=aliases.map(x=>({name:x.name,target:x.target}));customization.custom=custom.map(x=>({name:x.name,reply:x.reply}));customization.permissions=permissions;
  for(const [k,d] of Object.entries({initialAura:1000,dailyAura:500,facil:100,dificil:500,impossivel:1500,master:6000})){const n=extra[k]??d;if(!Number.isInteger(n)||n<0||n>1000000)return reply(400,{error:'Valor inválido: '+k});customization[k]=n;}
  brand.customization=customization;
- const r=await db.query('UPDATE bot_panel_groups SET client_brand=$3 WHERE jid=$1 AND client_email=$2 AND present AND '+clientActive+' RETURNING jid',[x.jid,email,JSON.stringify(brand)]);
+ const r=await db.query('UPDATE bot_panel_groups SET client_brand=$3 WHERE jid=$1 AND present AND ($4::boolean OR (client_email=$2 AND '+clientActive+')) RETURNING jid',[x.jid,email,JSON.stringify(brand),admin]);
  if(!r.rowCount)return reply(403,{error:'Grupo sem acesso ativo ou não vinculado.'});return reply(200,{ok:true});
  }
  if(!validJid(x.jid)||typeof x.paused!=='boolean'||!Array.isArray(x.disabled)||x.disabled.length>clientCommands.length||x.disabled.some(v=>!clientCommands.includes(v)))return reply(400,{error:'Configuração inválida.'});
- const r=await db.query('UPDATE bot_panel_groups SET client_paused=$3,disabled_commands=$4 WHERE jid=$1 AND client_email=$2 AND present AND '+clientActive+' RETURNING jid',[x.jid,email,x.paused,[...new Set(x.disabled)]]);
+ const r=await db.query('UPDATE bot_panel_groups SET client_paused=$3,disabled_commands=$4 WHERE jid=$1 AND present AND ($5::boolean OR (client_email=$2 AND '+clientActive+')) RETURNING jid',[x.jid,email,x.paused,[...new Set(x.disabled)],admin]);
  if(!r.rowCount)return reply(403,{error:'Grupo sem acesso ativo ou não vinculado à sua conta.'});return reply(200,{ok:true});
 }
