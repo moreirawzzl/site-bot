@@ -1,7 +1,7 @@
 // Edite estes campos quando definir os preços e o canal comercial.
 // WhatsApp: use DDI + DDD + número, apenas dígitos. Exemplo de formato: 5511999999999.
 const SITE_CONFIG = {
-  whatsapp: "",
+  whatsapp: "5511978912732",
   email: "",
   prices: {
     rent: "A combinar",
