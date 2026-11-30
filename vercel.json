@@ -5,25 +5,49 @@
   "functions": {
     "api/dispatch.js": {
       "maxDuration": 60,
-      "includeFiles": "{game-bank.json,termo-palavras.json,catalog.json}"
+      "includeFiles": "{game-bank.json,termo-palavras.json,catalog.json,admin.html,partner-admin.html,cliente.html,admin.js,partner-admin.js}"
     }
   },
   "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/api/dispatch?__page=admin"
+    },
+    {
+      "source": "/admin/socios",
+      "destination": "/api/dispatch?__page=admin/socios"
+    },
+    {
+      "source": "/cliente",
+      "destination": "/api/dispatch?__page=cliente"
+    },
+    {
+      "source": "/admin.html",
+      "destination": "/api/dispatch?__page=admin.html"
+    },
+    {
+      "source": "/partner-admin.html",
+      "destination": "/api/dispatch?__page=partner-admin.html"
+    },
+    {
+      "source": "/cliente.html",
+      "destination": "/api/dispatch?__page=cliente.html"
+    },
+    {
+      "source": "/admin.js",
+      "destination": "/api/dispatch?__page=admin.js"
+    },
+    {
+      "source": "/partner-admin.js",
+      "destination": "/api/dispatch?__page=partner-admin.js"
+    },
     {
       "source": "/api/:path*",
       "destination": "/api/dispatch?__route=:path*"
     },
     {
-      "source": "/admin",
-      "destination": "/admin.html"
-    },
-    {
       "source": "/converse",
       "destination": "/converse.html"
-    },
-    {
-      "source": "/cliente",
-      "destination": "/cliente.html"
     },
     {
       "source": "/demo-cliente",
@@ -32,10 +56,6 @@
     {
       "source": "/socio",
       "destination": "/partner.html"
-    },
-    {
-      "source": "/admin/socios",
-      "destination": "/partner-admin.html"
     }
   ],
   "headers": [
@@ -85,6 +105,28 @@
           "value": "attachment; filename=paneleiro-connect.mjs"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/converse.html",
+      "destination": "/converse",
+      "permanent": false
+    },
+    {
+      "source": "/demo-cliente.html",
+      "destination": "/demo-cliente",
+      "permanent": false
+    },
+    {
+      "source": "/partner.html",
+      "destination": "/socio",
+      "permanent": false
     }
   ]
 }
