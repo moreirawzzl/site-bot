@@ -49,11 +49,29 @@
       <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
         <a href="#recursos">Recursos</a>
         <a class="mobile-robot-link" href="/converse" data-test-robot>Testar o robô</a>
-        <a href="/demo-cliente">Demo do painel</a><a href="/perfil">Meu perfil</a>
+        <a href="/demo-cliente">Demo do painel</a>
         <a href="#como-funciona">Como funciona</a>
         <a href="#opcoes">Planos</a><a class="partner-nav" href="#socio">Seja sócio</a>
       </nav>
       <button type="button" class="theme-toggle" data-theme-toggle aria-label="Alternar tema" title="Alternar tema">☀</button><a class="button button--small button--outline header-cta" href="/converse" data-test-robot>Testar o robô <span aria-hidden="true">↗</span></a>
+      <div class="home-account" id="home-account">
+        <button type="button" class="account-trigger" id="account-trigger" aria-expanded="false" aria-controls="account-dropdown"><span class="account-avatar" id="account-avatar" aria-hidden="true"><span id="account-initial">P</span><img id="account-photo" alt="" hidden></span><span id="account-greeting">Minha conta</span><svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <section id="account-dropdown" class="account-dropdown" aria-label="Sua conta" hidden>
+          <div class="account-heading"><small>PANELEIRO ID</small><strong id="account-name">Bem-vindo</strong><span id="account-description">Entre para acessar seu perfil.</span></div>
+          <div id="account-guest"><a class="button button--primary" href="/api/auth/google?next=home">Entrar com Google</a></div>
+          <div id="account-member" hidden>
+            <div class="account-link-status" id="account-link-status">Consultando vínculo...</div>
+            <div class="account-link-block" id="account-link-block" hidden><p>Envie <code>.vincular seu@gmail.com</code> ao bot usando o Gmail desta conta. Cole o código privado abaixo.</p><a class="account-link" href="https://wa.me/5511978912732" target="_blank" rel="noopener noreferrer">Abrir WhatsApp comercial ↗</a><form id="account-claim"><label for="account-code">Código de vinculação</label><input id="account-code" type="text" maxlength="64" autocomplete="off" spellcheck="false" required placeholder="Cole seu código"><button class="button button--primary" type="submit">Vincular WhatsApp</button></form></div>
+            <div id="account-player-summary" class="account-player-summary" hidden><span id="account-level"></span><span id="account-xp"></span></div>
+            <a class="account-link" href="/perfil">Meu perfil e jogos <span>↗</span></a>
+            <a class="account-link" href="/perfil#stats">Alterar foto <span>↗</span></a>
+            <a class="account-link" href="/cliente" id="account-client" hidden>Painel do cliente <span>↗</span></a>
+            <a class="account-link" href="/admin" id="account-admin" hidden>Administração <span>↗</span></a>
+            <button type="button" class="account-logout" id="account-logout">Sair da conta</button>
+          </div>
+          <p id="account-feedback" role="status" aria-live="polite"></p>
+        </section>
+      </div>
     </div></header>
 
     <main>
