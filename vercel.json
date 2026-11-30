@@ -28,6 +28,14 @@
     {
       "source": "/demo-cliente",
       "destination": "/demo-cliente.html"
+    },
+    {
+      "source": "/socio",
+      "destination": "/partner.html"
+    },
+    {
+      "source": "/admin/socios",
+      "destination": "/partner-admin.html"
     }
   ],
   "headers": [
@@ -66,6 +74,15 @@
         {
           "key": "Cache-Control",
           "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/assets/paneleiro-connect.mjs",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=paneleiro-connect.mjs"
         }
       ]
     }
