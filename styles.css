@@ -427,3 +427,38 @@ h1 span, .section-intro h2 span, .faq-heading h2 span { color: var(--violet); }
 
 .living-site .header-inner .main-nav .my-paneleiro-nav{color:var(--violet);font-weight:750;white-space:nowrap}.living-site .header-inner .main-nav .my-paneleiro-nav:hover{color:var(--ink)}
 @media(min-width:1051px) and (max-width:1400px){.living-site .header-inner:has(.my-paneleiro-nav:not([hidden])) .header-cta{display:none}.living-site .header-inner:has(.my-paneleiro-nav:not([hidden])) .mobile-robot-link{display:block}.living-site .header-inner:has(.my-paneleiro-nav:not([hidden])) .main-nav{gap:10px}}
+
+/* Design refinement: concentric corners, perceptual color and layered surfaces. */
+:root{
+ --design-radius:22px;--design-inset:8px;--design-inner-radius:calc(var(--design-radius) - var(--design-inset));
+ --design-edge:rgba(255,255,255,.105);--design-raised:#24212b;
+ --design-soft:#19171e;--design-motion:180ms cubic-bezier(.2,.75,.25,1);
+}
+:root[data-theme=light]{--design-edge:rgba(29,18,50,.13);--design-raised:#fff;--design-soft:#f4f1f8}
+@supports(color:oklch(50% .1 270)){
+ :root{--violet:oklch(76% .14 292);--violet-bright:oklch(80% .13 292);--lime:oklch(78% .15 301);--pink:oklch(83% .13 315);--design-soft:oklch(21% .018 293);--design-raised:oklch(25% .024 293)}
+ :root[data-theme=light]{--violet:oklch(47% .17 296);--violet-bright:oklch(45% .17 296);--lime:oklch(47% .17 296);--pink:oklch(48% .17 315);--design-soft:oklch(96% .018 295);--design-raised:oklch(100% 0 0)}
+}
+@supports(background:linear-gradient(90deg in oklch,#a997ff,#d5aaff)){
+ .living-site .hero h1 span{background-image:linear-gradient(90deg in oklch,var(--violet),var(--pink),var(--violet))}
+ [data-theme=light] .living-site .hero h1 span{background-image:linear-gradient(90deg in oklch,var(--violet),var(--pink),var(--violet))}
+ .brand-mark{background:linear-gradient(145deg in oklch,#a997ff30,#a997ff05)}
+}
+:is(.feature-card,.offer-card,.contact-card,.command-card,.account-dropdown,.admin-panel,.metric){border-color:var(--design-edge)}
+:is(.account-dropdown,.chat-window){--outer-radius:22px;--inner-pad:8px;border-radius:var(--outer-radius)}
+.account-dropdown{padding:var(--inner-pad)}
+.account-dropdown :is(.account-link,.account-player-summary,.account-link-block input){border-radius:calc(var(--outer-radius) - var(--inner-pad))}
+.feature-card{border-radius:var(--design-radius)}
+.feature-card :is(.feature-icon,.feature-visual){border-radius:var(--design-inner-radius)}
+:root:not([data-theme=light]) :is(.account-dropdown,.command-card,.admin-panel,.metric){background-color:var(--design-soft)}
+:root:not([data-theme=light]) .account-dropdown{background-color:var(--design-raised);box-shadow:0 16px 40px #0005}
+:is(.main-nav,.account-link,.button,.admin-page button) svg[stroke="currentColor"]{stroke-width:1.8}
+:is(.button--primary,.my-paneleiro-nav,.account-link:hover) svg[stroke="currentColor"]{stroke-width:2.15}
+[data-theme-toggle].design-icon-swap{animation:design-icon-swap var(--design-motion) both}
+@keyframes design-icon-swap{from{opacity:.35;filter:blur(3px);transform:scale(.93)}to{opacity:1;filter:blur(0);transform:scale(1)}}
+/* Only decorative, horizontally overflowing strips; never mask controls or tables. */
+.design-scroll-fade{mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+/* Opt-in only for catalog imagery known to have a white background. */
+[data-theme=light] .product-image--white-bg{mix-blend-mode:multiply}
+@supports(min-height:100dvh){body{min-height:100dvh}.portal,.admin-page{min-height:100dvh}}
+@media(prefers-reduced-motion:reduce){[data-theme-toggle].design-icon-swap{animation:none!important}}

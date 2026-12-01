@@ -2,3 +2,10 @@
 .admin-page .leave-group{color:#ef7777;border-color:#ef777766}.admin-page td small{display:block;margin-top:5px}
 
 #client-groups input[type=checkbox]{width:18px;height:18px;margin:8px;accent-color:#b69aff}#client-groups fieldset{border:0;padding:12px 0}#client-groups fieldset button{margin-top:18px}#client-groups h3{margin:16px 0}
+
+/* Shared visual detail pass; retain local layout and responsive controls. */
+@supports(min-height:100dvh){.portal,.admin-page{min-height:100dvh}}
+:is(.metric,.admin-panel,.portal-card,.partner-card,.profile-card){border-color:var(--design-edge,var(--line))}
+:root:not([data-theme=light]) :is(.metric,.admin-panel,.portal-card){background-color:var(--design-soft,var(--surface))}
+:is(.portal,.admin-page) button svg[stroke="currentColor"]{stroke-width:1.85}
+@media(prefers-reduced-motion:reduce){button{transition:none}}

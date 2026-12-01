@@ -101,3 +101,12 @@
 #admin-link[hidden]{display:none!important}
 
 #client-link[hidden]{display:none!important}
+
+/* Nested dialog surfaces use outer radius minus the actual inset. */
+.command-card{--command-radius:22px;--command-padding:22px;border-radius:var(--command-radius);border-color:var(--design-edge)}
+#preview{--dialog-radius:24px;--dialog-padding:12px;border-radius:var(--dialog-radius)}
+#preview :is(.preview-header,#send){border-radius:0}
+#preview .chat-notice{border-radius:calc(var(--dialog-radius) - var(--dialog-padding))}
+:root:not([data-theme=light]) #preview .preview-header,:root:not([data-theme=light]) #preview #send{background-color:var(--design-raised)}
+@supports(max-height:90dvh){dialog{max-height:90dvh}#preview{max-height:94dvh}}
+@media(prefers-reduced-motion:reduce){.command-card,.message-user,.message-bot{animation:none!important;transition:none!important}}
