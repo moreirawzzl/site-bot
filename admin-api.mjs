@@ -1,3 +1,4 @@
+import {accessSchema,memberAccess} from './member-access.mjs';
 import {timingSafeEqual,randomUUID} from 'node:crypto';
 const email=(process.env.ADMIN_EMAIL||'').trim().toLowerCase();
 export const isAdmin=u=>Boolean(email&&u?.verified_at&&u?.google_sub&&u?.email?.toLowerCase()===email);
@@ -16,12 +17,17 @@ CREATE TABLE IF NOT EXISTS bot_panel_leave(id uuid PRIMARY KEY,jid text NOT NULL
 CREATE UNIQUE INDEX IF NOT EXISTS bot_panel_leave_pending ON bot_panel_leave(jid) WHERE status='pending';
 CREATE TABLE IF NOT EXISTS bot_panel_audit(id bigserial PRIMARY KEY,actor uuid,action text NOT NULL,target text,created_at timestamptz NOT NULL DEFAULT now());
 `;
-let initialized;function init(db){return initialized||(initialized=db.query(schema).catch(e=>{initialized=null;throw e;}));}
+let initialized;function init(db){return initialized||(initialized=db.query(schema+accessSchema).catch(e=>{initialized=null;throw e;}));}
 const validJid=s=>typeof s==='string'&&/^\d+(?:-\d+)?@g\.us$/.test(s)&&s.length<100;
 const num=x=>Number.isSafeInteger(x)&&x>=0?Math.min(x,1e12):0;
 const clean=(x,n=100)=>String(x??'').replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,n);
 function bridgeAuth(req){const secret=process.env.BOT_BRIDGE_SECRET||'';const supplied=req.headers.authorization||'';const expected='Bearer '+secret;return /^[a-f0-9]{64}$/i.test(secret)&&typeof supplied==='string'&&Buffer.byteLength(supplied)===Buffer.byteLength(expected)&&timingSafeEqual(Buffer.from(supplied),Buffer.from(expected));}
 export async function adminRoutes({req,path,reply,db,user,body,origin,rate}){
+ if(path==='/api/bridge/member-access'){
+  if(req.method!=='POST'||!bridgeAuth(req))return reply(401,{error:'Não autorizado.'});
+  await init(db);const x=await body(req);await rate?.('bridge:member:'+String(x.jid||'').slice(0,100),600,60);
+  return memberAccess({db,x,reply,bridge:true});
+ }
  if(path==='/api/bridge/poll'){
   if(req.method!=='POST'||!bridgeAuth(req))return reply(401,{error:'Não autorizado.'});
   await rate?.('bridge:poll',30,60);
@@ -62,8 +68,9 @@ export async function adminRoutes({req,path,reply,db,user,body,origin,rate}){
  if(x.action==='link'&&(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)||address.length>254||!['trial','rent','buy'].includes(x.plan)))return reply(400,{error:'E-mail ou plano inválido.'});
  const c=await db.connect();try{await c.query('BEGIN');const {rows:[g]}=await c.query('SELECT jid FROM bot_panel_groups WHERE jid=$1 FOR UPDATE',[x.jid]);if(!g){await c.query('ROLLBACK');return reply(404,{error:'Grupo não encontrado.'});}
  if(x.action==='link'){const {rows:[account]}=await c.query('SELECT id FROM web_users WHERE lower(email)=$1 AND google_sub IS NOT NULL AND verified_at IS NOT NULL',[address]);if(!account){await c.query('ROLLBACK');return reply(400,{error:'O cliente deve primeiro entrar no site pelo Google.'});}
- await c.query("UPDATE bot_panel_groups SET client_email=$2,client_plan=$3,client_until=CASE WHEN $3='rent' THEN now()+interval '30 days' ELSE NULL END,client_paused=false,disabled_commands='{}',client_brand='{}',paid=$3<>'trial',paused=false,trial_start=CASE WHEN $3='trial' THEN now() ELSE NULL END,trial_end=CASE WHEN $3='trial' THEN now()+interval '5 days' ELSE NULL END WHERE jid=$1",[x.jid,address,x.plan]);}
+ await c.query("UPDATE bot_panel_groups SET client_email=$2,client_plan=$3,client_until=CASE WHEN $3='rent' THEN now()+interval '30 days' ELSE NULL END,client_paused=CASE WHEN client_email=$2 THEN client_paused ELSE false END,disabled_commands=CASE WHEN client_email=$2 THEN disabled_commands ELSE '{}' END,client_brand=CASE WHEN client_email=$2 THEN client_brand ELSE '{}' END,paid=$3<>'trial',paused=false,trial_start=CASE WHEN $3='trial' THEN now() ELSE NULL END,trial_end=CASE WHEN $3='trial' THEN now()+interval '5 days' ELSE NULL END WHERE jid=$1",[x.jid,address,x.plan]);}
  else await c.query("UPDATE bot_panel_groups SET client_email=NULL,client_plan=NULL,client_until=NULL,client_paused=false,disabled_commands='{}',client_brand='{}' WHERE jid=$1",[x.jid]);
+ if(x.action==='unlink')await c.query('DELETE FROM bot_member_access WHERE jid=$1',[x.jid]);
  await c.query('INSERT INTO bot_panel_audit(actor,action,target) VALUES($1,$2,$3)',[u.id,'client_'+x.action,x.jid]);await c.query('COMMIT');return reply(200,{ok:true});
  }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
  }
@@ -77,26 +84,27 @@ export async function adminRoutes({req,path,reply,db,user,body,origin,rate}){
  return reply(404,{error:'Não encontrado.'});
 }
 
-const clientCommands=["ping","menu","play","figaudio","figfrase","velha","quiz","aura","provavel","clima","cep","tomp3","ocr","removerfundo","fig","sticker","frase","quote","togif","toimg","spotify","mp4","qrcode","lerqrcode","traduzir","pdf","zip","extrairpdf","traduziraudio","resumiraudio","pesquisar","cotacao","ranking","pontos","rankaura","roubaraura","perfil","enquete","regras","pergunta","desculpa","oraculo","tribunal","caos","ddd","dicionario","noticias","resumo","transcrever","lembrete","agendar","gerarlink","blackjack","truco","detetive","link","termo","stop","memoria","cacapalavras","bandeira","adivinhe","charada","contrarelogio","enigma","quiz_animais","batalha","duelojjk","campeonato","feedback","sugestao"];
+const clientCommands=["ping","menu","play","figaudio","figfrase","velha","quiz","aura","provavel","clima","cep","tomp3","ocr","removerfundo","fig","sticker","frase","quote","togif","toimg","spotify","mp4","qrcode","lerqrcode","traduzir","pdf","zip","extrairpdf","traduziraudio","resumiraudio","pesquisar","cotacao","ranking","pontos","rankaura","roubaraura","perfil","enquete","regras","pergunta","desculpa","oraculo","tribunal","caos","ddd","dicionario","noticias","resumo","transcrever","lembrete","agendar","gerarlink","blackjack","truco","detetive","link","termo","stop","memoria","cacapalavras","bandeira","adivinhe","charada","contrarelogio","enigma","quiz_animais","batalha","duelojjk","campeonato","feedback","sugestao","autosticker","take"];
 export async function hasClient(db,u){if(!u?.google_sub||!u.verified_at)return false;await init(db);const r=await db.query('SELECT 1 FROM bot_panel_groups WHERE client_email=$1 LIMIT 1',[u.email.toLowerCase()]);return !!r.rowCount;}
 const clientActive="(NOT paused AND ((client_plan='buy' AND paid) OR (client_plan='rent' AND paid AND client_until>now()) OR (client_plan='trial' AND NOT paid AND trial_end>now())))";
 async function clientRoutes({req,path,reply,db,u,body,origin}){
  if(!u?.google_sub||!u.verified_at||typeof u.email!=='string'||!u.email)return reply(403,{error:'Entre com sua conta Google.'});
  await init(db);const email=u.email.toLowerCase(),admin=isAdmin(u);
+ if(path==='/api/client/members'&&req.method==='POST'&&req.headers.origin===origin)return memberAccess({db,x:await body(req),reply,admin,email,clientActive});
  if(path==='/api/client/dashboard'&&req.method==='GET'){const {rows:groups}=await db.query('SELECT jid,name,commands,elapsed_ms,heavy,last_command,present,client_plan,client_until,trial_end,client_paused,disabled_commands,client_brand,'+(admin?'present':clientActive)+' AS active FROM bot_panel_groups WHERE ($2::boolean AND present) OR client_email=$1 ORDER BY name',[email,admin]);return reply(200,{name:u.full_name||u.username,admin,groups,commands:clientCommands});}
  if(path!='/api/client/settings'||req.method!=='POST'||req.headers.origin!==origin)return reply(403,{error:'Operação não autorizada.'});
  const x=await body(req);
  if(!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>!['jid','brand','paused','disabled'].includes(k))||(Object.hasOwn(x,'brand')&&(Object.hasOwn(x,'paused')||Object.hasOwn(x,'disabled'))))return reply(400,{error:'Configuração inválida.'});
  if(x.brand!==undefined){
  const v=x.brand;if(!v||typeof v!=='object'||Array.isArray(v)||!validJid(x.jid)||Object.keys(v).some(k=>!['name','description','welcomeText','goodbyeText','currency','prefix','welcome','goodbye','antilink','antiflood','resenha','image','customization'].includes(k)))return reply(400,{error:'Configuração inválida.'});
- const brand={};for(const [key,max] of Object.entries({name:40,description:160,welcomeText:400,goodbyeText:400,currency:24})){if(typeof v[key]!=='string'||v[key].length>max||/[\u0000-\u001f\u007f]/.test(v[key]))return reply(400,{error:'Texto inválido: '+key});brand[key]=v[key].trim();}
+ const brand={};for(const [key,max] of Object.entries({name:40,description:160,welcomeText:400,goodbyeText:400,currency:24})){if(typeof v[key]!=='string'||v[key].length>max||(/^(welcomeText|goodbyeText)$/.test(key)?/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/:/[\u0000-\u001f\u007f]/).test(v[key]))return reply(400,{error:'Texto inválido: '+key});brand[key]=v[key].trim();}
  if(brand.currency&&!/^[\p{L}\p{N}][\p{L}\p{N} -]{1,23}$/u.test(brand.currency))return reply(400,{error:'Moeda: use de 2 a 24 letras, números ou espaços.'});
  if(typeof v.prefix!=='string'||!['.','!','/','#','?','+','-',''].includes(v.prefix))return reply(400,{error:'Prefixo inválido.'});brand.prefix=v.prefix;
  for(const k of ['welcome','goodbye','antilink','antiflood','resenha']){if(typeof v[k]!=='boolean')return reply(400,{error:'Opção inválida.'});brand[k]=v[k];}
  if(typeof v.image!=='string'||v.image.length>240000||v.image&&!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v.image))return reply(400,{error:'Imagem inválida. Envie uma foto JPEG de até 175 KB.'});
  if(v.image){const bytes=Buffer.from(v.image.split(',')[1],'base64');if(bytes.length>175000||bytes.length<4||bytes[0]!==255||bytes[1]!==216||bytes.at(-2)!==255||bytes.at(-1)!==217)return reply(400,{error:'JPEG inválido.'});}brand.image=v.image;
  const extra=v.customization??{};if(!extra||typeof extra!=='object'||Array.isArray(extra)||Object.keys(extra).some(k=>!['menuTitle','menuFooter','signature','unknownReply','disabledReply','linkWarning','floodWarning','rules','aliases','custom','permissions','initialAura','dailyAura','facil','dificil','impossivel','master'].includes(k)))return reply(400,{error:'Personalização inválida.'});
- const clean=(val,max)=>typeof val==='string'&&val.length<=max&&!/[\u0000-\u0008\u000b-\u001f\u007f]/.test(val);
+ const clean=(val,max)=>typeof val==='string'&&val.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(val);
  const customization={};for(const key of ['menuTitle','menuFooter','signature','unknownReply','disabledReply','linkWarning','floodWarning','rules']){const val=extra[key]??'';if(!clean(val,key==='rules'?1000:300))return reply(400,{error:'Texto inválido: '+key});customization[key]=val;}
  const aliases=extra.aliases??[],custom=extra.custom??[],permissions=extra.permissions??{};
  const validName=n=>typeof n==='string'&&/^[a-z][a-z0-9_-]{1,24}$/.test(n);
