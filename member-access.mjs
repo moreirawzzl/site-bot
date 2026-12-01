@@ -12,7 +12,7 @@ export const accessSchema=
 const stickerCommands=new Set(['sticker','figaudio','figfrase','take','autosticker']);
 const today="(now() AT TIME ZONE 'America/Sao_Paulo')::date";
 export async function memberAccess({db,x,reply,admin=false,email='',bridge=false,clientActive}){
- if(!groupOk(x.jid)||!['list','set','remove','check'].includes(x.action)||(!bridge&&x.action==='check'))return reply(400,{error:'Operação inválida.'});
+ if(!x||typeof x!=='object'||!groupOk(x.jid)||!['list','set','remove','check'].includes(x.action)||(!bridge&&x.action==='check'))return reply(400,{error:'Operação inválida.'});
  const ids=x.action==='list'?[]:idsOf(x.ids);
  if(!ids)return reply(400,{error:'Identificador do membro inválido.'});
  if(x.action==='check'&&(!commandOk(x.command)||typeof x.message!=='string'||!/^[A-Za-z0-9_-]{1,160}$/.test(x.message)))return reply(400,{error:'Comando inválido.'});
