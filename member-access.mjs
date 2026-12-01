@@ -1,6 +1,7 @@
 const jidOk=s=>typeof s==='string'&&/^\d{5,25}@(s\.whatsapp\.net|lid)$/.test(s);
 const groupOk=s=>typeof s==='string'&&/^\d+(?:-\d+)?@g\.us$/.test(s)&&s.length<100;
-export const canonicalCommand=s=>({fig:'sticker',s:'sticker',jogodavelha:'velha','auto-sticker':'autosticker'})[s]||s;
+const commandAliases={fig:'sticker',s:'sticker',jogodavelha:'velha','auto-sticker':'autosticker'};
+export const canonicalCommand=s=>Object.hasOwn(commandAliases,s)?commandAliases[s]:s;
 const commandOk=s=>typeof s==='string'&&/^[\p{L}\p{N}_-]{1,40}$/u.test(s);
 const quotaOk=n=>n===null||(Number.isInteger(n)&&n>=0&&n<=10000);
 const idsOf=x=>Array.isArray(x)&&x.length>=1&&x.length<=8&&x.every(jidOk)?[...new Set(x)]:null;

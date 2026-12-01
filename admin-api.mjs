@@ -13,6 +13,8 @@ ALTER TABLE bot_panel_groups ADD COLUMN IF NOT EXISTS client_plan text;
 ALTER TABLE bot_panel_groups ADD COLUMN IF NOT EXISTS client_until timestamptz;
 ALTER TABLE bot_panel_groups ADD COLUMN IF NOT EXISTS client_paused boolean NOT NULL DEFAULT false;
 ALTER TABLE bot_panel_groups ADD COLUMN IF NOT EXISTS disabled_commands text[] NOT NULL DEFAULT '{}';
+ALTER TABLE bot_panel_groups ADD COLUMN IF NOT EXISTS settings_revision bigint NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS bot_panel_policy_ack(jid text NOT NULL REFERENCES bot_panel_groups(jid) ON DELETE CASCADE,instance text NOT NULL,revision bigint NOT NULL,seen_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(jid,instance));
 CREATE TABLE IF NOT EXISTS bot_panel_leave(id uuid PRIMARY KEY,jid text NOT NULL, status text NOT NULL DEFAULT 'pending',created_at timestamptz NOT NULL DEFAULT now(),finished_at timestamptz);
 CREATE UNIQUE INDEX IF NOT EXISTS bot_panel_leave_pending ON bot_panel_leave(jid) WHERE status='pending';
 CREATE TABLE IF NOT EXISTS bot_panel_audit(id bigserial PRIMARY KEY,actor uuid,action text NOT NULL,target text,created_at timestamptz NOT NULL DEFAULT now());
@@ -35,15 +37,17 @@ export async function adminRoutes({req,path,reply,db,user,body,origin,rate}){
   const x=await body(req);
   const status={connection:['online','offline','connecting','stopped','qr'].includes(x.connection)?x.connection:'offline',rss:num(x.rss),uptime:num(x.uptime),worker:Boolean(x.worker),version:clean(x.version,40)};
   const groups=Array.isArray(x.groups)?x.groups.slice(0,50):[];
+  const instance=['moreira','andrade'].includes(x.instance)?x.instance:null;
   const c=await db.connect();try{await c.query('BEGIN');await c.query("INSERT INTO bot_panel_status(id,payload,seen_at) VALUES(1,$1,now()) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,seen_at=now()",[JSON.stringify(status)]);
   for(const g of groups){if(!validJid(g?.jid))continue;const last=Number.isFinite(g.last)&&g.last>0&&g.last<=Date.now()+60000?new Date(g.last):null;await c.query(`INSERT INTO bot_panel_groups(jid,name,commands,elapsed_ms,heavy,last_command,present) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(jid) DO UPDATE SET name=CASE WHEN excluded.name='' THEN bot_panel_groups.name ELSE excluded.name END,commands=GREATEST(bot_panel_groups.commands,excluded.commands),elapsed_ms=GREATEST(bot_panel_groups.elapsed_ms,excluded.elapsed_ms),heavy=GREATEST(bot_panel_groups.heavy,excluded.heavy),last_command=GREATEST(bot_panel_groups.last_command,excluded.last_command),present=CASE WHEN $8 THEN excluded.present ELSE bot_panel_groups.present END,seen_at=now()`,[g.jid,clean(g.name),num(g.commands),num(g.elapsed),num(g.heavy),last,g.present!==false,x.inventory===true]);}
+  if(instance)for(const ack of (Array.isArray(x.policyAcks)?x.policyAcks.slice(0,100):[])){if(!validJid(ack?.jid)||!Number.isSafeInteger(ack.revision)||ack.revision<0)continue;await c.query('INSERT INTO bot_panel_policy_ack(jid,instance,revision) SELECT jid,$2,$3 FROM bot_panel_groups WHERE jid=$1 AND settings_revision>=$3 ON CONFLICT(jid,instance) DO UPDATE SET revision=GREATEST(bot_panel_policy_ack.revision,excluded.revision),seen_at=now()',[ack.jid,instance,ack.revision]);}
   for(const ack of (Array.isArray(x.leaveResults)?x.leaveResults.slice(0,20):[])){if(!/^[a-f0-9-]{36}$/i.test(ack?.id||'')||!['success','failed'].includes(ack.status))continue;const {rows:[job]}=await c.query("UPDATE bot_panel_leave SET status=$2,finished_at=now() WHERE id=$1 AND status='pending' RETURNING jid",[ack.id,ack.status]);if(job){if(ack.status==='success')await c.query('UPDATE bot_panel_groups SET present=false WHERE jid=$1',[job.jid]);await c.query('INSERT INTO bot_panel_audit(action,target) VALUES($1,$2)',['leave_'+ack.status,job.jid]);}}
   await c.query("UPDATE bot_panel_leave SET status='expired',finished_at=now() WHERE status='pending' AND created_at<now()-interval '10 minutes'");
   const {rows:leaveJobs}=await c.query("SELECT id,jid FROM bot_panel_leave WHERE status='pending' ORDER BY created_at LIMIT 10");
   const {rows:[control]}=await c.query('SELECT running,revision FROM bot_panel_control WHERE id=1');
-  const {rows:policies}=await c.query('SELECT jid,paused,paid,trial_end,client_email,client_plan,client_until,client_paused,disabled_commands,client_brand FROM bot_panel_groups');
+  const {rows:policies}=await c.query('SELECT jid,paused,paid,trial_end,client_email,client_plan,client_until,client_paused,disabled_commands,client_brand,settings_revision FROM bot_panel_groups');
   const blocked=policies.filter(g=>g.paused||g.client_paused||(g.client_email&&g.client_plan==='rent'&&(!g.client_until||new Date(g.client_until)<=new Date()))||(!g.paid&&g.trial_end&&new Date(g.trial_end)<=new Date()));
-  await c.query('COMMIT');return reply(200,{control,leaveJobs,blocked:blocked.map(g=>g.jid),policies:policies.map(g=>({jid:g.jid,paused:g.paused||g.client_paused,paid:g.paid,trialEnd:g.trial_end?new Date(g.trial_end).getTime():null,clientUntil:g.client_email&&g.client_plan==='rent'?(g.client_until?new Date(g.client_until).getTime():1):null,disabledCommands:g.disabled_commands,brand:g.client_brand}))});
+  await c.query('COMMIT');return reply(200,{control,leaveJobs,blocked:blocked.map(g=>g.jid),policies:policies.map(g=>({jid:g.jid,paused:g.paused||g.client_paused,paid:g.paid,trialEnd:g.trial_end?new Date(g.trial_end).getTime():null,clientUntil:g.client_email&&g.client_plan==='rent'?(g.client_until?new Date(g.client_until).getTime():1):null,disabledCommands:g.disabled_commands,brand:g.client_brand,settingsRevision:Number(g.settings_revision)}))});
   }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
  }
  const u=await user(req);
@@ -66,11 +70,12 @@ export async function adminRoutes({req,path,reply,db,user,body,origin,rate}){
  if(path==='/api/admin/group'&&validJid(x.jid)&&['link','unlink'].includes(x.action)){
  const address=typeof x.email==='string'?x.email.trim().toLowerCase():'';
  if(x.action==='link'&&(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)||address.length>254||!['trial','rent','buy'].includes(x.plan)))return reply(400,{error:'E-mail ou plano inválido.'});
- const c=await db.connect();try{await c.query('BEGIN');const {rows:[g]}=await c.query('SELECT jid FROM bot_panel_groups WHERE jid=$1 FOR UPDATE',[x.jid]);if(!g){await c.query('ROLLBACK');return reply(404,{error:'Grupo não encontrado.'});}
+ const c=await db.connect();try{await c.query('BEGIN');const {rows:[g]}=await c.query('SELECT jid,client_email FROM bot_panel_groups WHERE jid=$1 FOR UPDATE',[x.jid]);if(!g){await c.query('ROLLBACK');return reply(404,{error:'Grupo não encontrado.'});}
  if(x.action==='link'){const {rows:[account]}=await c.query('SELECT id FROM web_users WHERE lower(email)=$1 AND google_sub IS NOT NULL AND verified_at IS NOT NULL',[address]);if(!account){await c.query('ROLLBACK');return reply(400,{error:'O cliente deve primeiro entrar no site pelo Google.'});}
  await c.query("UPDATE bot_panel_groups SET client_email=$2,client_plan=$3,client_until=CASE WHEN $3='rent' THEN now()+interval '30 days' ELSE NULL END,client_paused=CASE WHEN client_email=$2 THEN client_paused ELSE false END,disabled_commands=CASE WHEN client_email=$2 THEN disabled_commands ELSE '{}' END,client_brand=CASE WHEN client_email=$2 THEN client_brand ELSE '{}' END,paid=$3<>'trial',paused=false,trial_start=CASE WHEN $3='trial' THEN now() ELSE NULL END,trial_end=CASE WHEN $3='trial' THEN now()+interval '5 days' ELSE NULL END WHERE jid=$1",[x.jid,address,x.plan]);}
  else await c.query("UPDATE bot_panel_groups SET client_email=NULL,client_plan=NULL,client_until=NULL,client_paused=false,disabled_commands='{}',client_brand='{}' WHERE jid=$1",[x.jid]);
- if(x.action==='unlink')await c.query('DELETE FROM bot_member_access WHERE jid=$1',[x.jid]);
+ if(x.action==='unlink'||g.client_email!==address)await c.query('DELETE FROM bot_member_access WHERE jid=$1',[x.jid]);
+ await c.query('UPDATE bot_panel_groups SET settings_revision=settings_revision+1 WHERE jid=$1',[x.jid]);
  await c.query('INSERT INTO bot_panel_audit(actor,action,target) VALUES($1,$2,$3)',[u.id,'client_'+x.action,x.jid]);await c.query('COMMIT');return reply(200,{ok:true});
  }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
  }
@@ -91,7 +96,7 @@ async function clientRoutes({req,path,reply,db,u,body,origin}){
  if(!u?.google_sub||!u.verified_at||typeof u.email!=='string'||!u.email)return reply(403,{error:'Entre com sua conta Google.'});
  await init(db);const email=u.email.toLowerCase(),admin=isAdmin(u);
  if(path==='/api/client/members'&&req.method==='POST'&&req.headers.origin===origin)return memberAccess({db,x:await body(req),reply,admin,email,clientActive});
- if(path==='/api/client/dashboard'&&req.method==='GET'){const {rows:groups}=await db.query('SELECT jid,name,commands,elapsed_ms,heavy,last_command,present,client_plan,client_until,trial_end,client_paused,disabled_commands,client_brand,'+(admin?'present':clientActive)+' AS active FROM bot_panel_groups WHERE ($2::boolean AND present) OR client_email=$1 ORDER BY name',[email,admin]);return reply(200,{name:u.full_name||u.username,admin,groups,commands:clientCommands});}
+ if(path==='/api/client/dashboard'&&req.method==='GET'){const {rows:groups}=await db.query('SELECT jid,name,commands,elapsed_ms,heavy,last_command,present,client_plan,client_until,trial_end,client_paused,disabled_commands,client_brand,settings_revision,(SELECT coalesce(jsonb_agg(jsonb_build_object(\'instance\',a.instance,\'revision\',a.revision,\'seen_at\',a.seen_at)),\'[]\'::jsonb) FROM bot_panel_policy_ack a WHERE a.jid=bot_panel_groups.jid) AS sync_acks,'+(admin?'present':clientActive)+' AS active FROM bot_panel_groups WHERE ($2::boolean AND present) OR client_email=$1 ORDER BY name',[email,admin]);return reply(200,{name:u.full_name||u.username,admin,groups,commands:clientCommands});}
  if(path!='/api/client/settings'||req.method!=='POST'||req.headers.origin!==origin)return reply(403,{error:'Operação não autorizada.'});
  const x=await body(req);
  if(!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).some(k=>!['jid','brand','paused','disabled'].includes(k))||(Object.hasOwn(x,'brand')&&(Object.hasOwn(x,'paused')||Object.hasOwn(x,'disabled'))))return reply(400,{error:'Configuração inválida.'});
@@ -116,10 +121,10 @@ async function clientRoutes({req,path,reply,db,u,body,origin}){
  customization.aliases=aliases.map(x=>({name:x.name,target:x.target}));customization.custom=custom.map(x=>({name:x.name,reply:x.reply}));customization.permissions=permissions;
  for(const [k,d] of Object.entries({initialAura:1000,dailyAura:500,facil:100,dificil:500,impossivel:1500,master:6000})){const n=extra[k]??d;if(!Number.isInteger(n)||n<0||n>1000000)return reply(400,{error:'Valor inválido: '+k});customization[k]=n;}
  brand.customization=customization;
- const r=await db.query('UPDATE bot_panel_groups SET client_brand=$3 WHERE jid=$1 AND present AND ($4::boolean OR (client_email=$2 AND '+clientActive+')) RETURNING jid',[x.jid,email,JSON.stringify(brand),admin]);
- if(!r.rowCount)return reply(403,{error:'Grupo sem acesso ativo ou não vinculado.'});return reply(200,{ok:true});
+ const r=await db.query('UPDATE bot_panel_groups SET client_brand=$3,settings_revision=settings_revision+1 WHERE jid=$1 AND present AND ($4::boolean OR (client_email=$2 AND '+clientActive+')) RETURNING jid,settings_revision,client_brand',[x.jid,email,JSON.stringify(brand),admin]);
+ if(!r.rowCount)return reply(403,{error:'Grupo sem acesso ativo ou não vinculado.'});return reply(200,{ok:true,settings:r.rows[0]});
  }
  if(!validJid(x.jid)||typeof x.paused!=='boolean'||!Array.isArray(x.disabled)||x.disabled.length>clientCommands.length||x.disabled.some(v=>!clientCommands.includes(v)))return reply(400,{error:'Configuração inválida.'});
- const r=await db.query('UPDATE bot_panel_groups SET client_paused=$3,disabled_commands=$4 WHERE jid=$1 AND present AND ($5::boolean OR (client_email=$2 AND '+clientActive+')) RETURNING jid',[x.jid,email,x.paused,[...new Set(x.disabled)],admin]);
- if(!r.rowCount)return reply(403,{error:'Grupo sem acesso ativo ou não vinculado à sua conta.'});return reply(200,{ok:true});
+ const r=await db.query('UPDATE bot_panel_groups SET client_paused=$3,disabled_commands=$4,settings_revision=settings_revision+1 WHERE jid=$1 AND present AND ($5::boolean OR (client_email=$2 AND '+clientActive+')) RETURNING jid,settings_revision,client_paused,disabled_commands',[x.jid,email,x.paused,[...new Set(x.disabled)],admin]);
+ if(!r.rowCount)return reply(403,{error:'Grupo sem acesso ativo ou não vinculado à sua conta.'});return reply(200,{ok:true,settings:r.rows[0]});
 }
