@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {welcomePatch} from '../welcome-settings.mjs';
+test('welcome settings are limited to four fields and accept multiline templates',()=>{assert.deepEqual(welcomePatch({welcome:true,welcomeText:' Olá {nome}\n{grupo} '}),{welcome:true,welcomeText:'Olá {nome}\n{grupo}'});assert.throws(()=>welcomePatch({prefix:'.'}));assert.throws(()=>welcomePatch({welcome:'true'}));assert.throws(()=>welcomePatch({goodbyeText:'x'.repeat(401)}));});

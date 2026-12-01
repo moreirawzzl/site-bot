@@ -50,7 +50,7 @@ export async function handle(req,res){
  if(origin.protocol==='https:')res.setHeader('Strict-Transport-Security','max-age=31536000');
  if(path.startsWith('/api/profile/')){await rate('profile-ip:'+clientIP(req),180,60);return await profileRoutes({req,path,reply,db,user,body,origin:APP_ORIGIN,rate});}
  if(path.startsWith('/api/partner/')){if(path!=='/api/partner/heartbeat'){if(!tokenFrom(req))return reply(403,{error:'Entre na sua conta.'});if(req.method==='POST'&&req.headers.origin!==APP_ORIGIN)return reply(403,{error:'Origem não autorizada.'});}await rate('partner-ip:'+clientIP(req),120,60);return await partnerRoutes({req,path,reply,db,user,body,origin:APP_ORIGIN,rate});}
- if(path.startsWith('/api/client/')||path.startsWith('/api/admin/')||path==='/api/bridge/poll'||path==='/api/bridge/member-access'){
+ if(path.startsWith('/api/client/')||path.startsWith('/api/admin/')||path==='/api/bridge/poll'||path==='/api/bridge/member-access'||path==='/api/bridge/welcome'){
  if(!path.startsWith('/api/bridge/')){
  if(req.method==='POST'&&req.headers.origin!==APP_ORIGIN)return reply(403,{error:'Origem não autorizada.'});
  if(!tokenFrom(req))return reply(403,{error:'Entre na sua conta.'});

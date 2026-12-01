@@ -1,3 +1,4 @@
+import {welcomePatch} from './welcome-settings.mjs';
 import {accessSchema,memberAccess} from './member-access.mjs';
 import {timingSafeEqual,randomUUID} from 'node:crypto';
 const email=(process.env.ADMIN_EMAIL||'').trim().toLowerCase();
@@ -26,6 +27,20 @@ const num=x=>Number.isSafeInteger(x)&&x>=0?Math.min(x,1e12):0;
 const clean=(x,n=100)=>String(x??'').replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,n);
 function bridgeAuth(req){const secret=process.env.BOT_BRIDGE_SECRET||'';const supplied=req.headers.authorization||'';const expected='Bearer '+secret;return /^[a-f0-9]{64}$/i.test(secret)&&typeof supplied==='string'&&Buffer.byteLength(supplied)===Buffer.byteLength(expected)&&timingSafeEqual(Buffer.from(supplied),Buffer.from(expected));}
 export async function adminRoutes({req,path,reply,db,user,body,origin,rate}){
+ if(path==='/api/bridge/welcome'){
+  if(req.method!=='POST'||!bridgeAuth(req))return reply(401,{error:'Não autorizado.'});
+  await init(db);const x=await body(req);
+  if(!validJid(x.jid)||Object.keys(x).some(k=>!['jid','patch'].includes(k)))return reply(400,{error:'Grupo inválido.'});
+  await rate?.('bridge:welcome:'+x.jid,120,60);
+  const allowed="present AND NOT paused AND NOT client_paused AND (paid OR trial_end IS NULL OR trial_end>now()) AND (client_email IS NULL OR client_plan IS DISTINCT FROM 'rent' OR client_until>now())";
+  let r;
+  if(x.patch===undefined)r=await db.query('SELECT client_brand,settings_revision FROM bot_panel_groups WHERE jid=$1 AND '+allowed,[x.jid]);
+  else{let patch;try{patch=welcomePatch(x.patch);}catch(e){return reply(400,{error:e.message});}
+   r=await db.query('UPDATE bot_panel_groups SET client_brand=client_brand || $2::jsonb,settings_revision=settings_revision+1 WHERE jid=$1 AND '+allowed+' RETURNING client_brand,settings_revision',[x.jid,JSON.stringify(patch)]);
+  }
+  if(!r.rows.length)return reply(403,{error:'Grupo indisponível ou acesso pausado. Confira o painel.'});
+  return reply(200,{settings:r.rows[0]});
+ }
  if(path==='/api/bridge/member-access'){
   if(req.method!=='POST'||!bridgeAuth(req))return reply(401,{error:'Não autorizado.'});
   await init(db);const x=await body(req);await rate?.('bridge:member:'+String(x.jid||'').slice(0,100),600,60);
@@ -96,6 +111,12 @@ const clientActive="(NOT paused AND ((client_plan='buy' AND paid) OR (client_pla
 async function clientRoutes({req,path,reply,db,u,body,origin}){
  if(!u?.google_sub||!u.verified_at||typeof u.email!=='string'||!u.email)return reply(403,{error:'Entre com sua conta Google.'});
  await init(db);const email=u.email.toLowerCase(),admin=isAdmin(u);
+ if(path==='/api/client/welcome'&&req.method==='POST'&&req.headers.origin===origin){
+  const x=await body(req);if(!validJid(x.jid)||Object.keys(x).some(k=>!['jid','patch'].includes(k)))return reply(400,{error:'Grupo inválido.'});
+  let patch;try{patch=welcomePatch(x.patch);}catch(e){return reply(400,{error:e.message});}
+  const r=await db.query('UPDATE bot_panel_groups SET client_brand=client_brand || $3::jsonb,settings_revision=settings_revision+1 WHERE jid=$1 AND present AND ($4::boolean OR (client_email=$2 AND '+clientActive+')) RETURNING jid,client_brand,settings_revision',[x.jid,email,JSON.stringify(patch),admin]);
+  if(!r.rows.length)return reply(403,{error:'Grupo indisponível ou plano inativo.'});return reply(200,{settings:r.rows[0]});
+ }
  if(path==='/api/client/members'&&req.method==='POST'&&req.headers.origin===origin)return memberAccess({db,x:await body(req),reply,admin,email,clientActive});
  if(path==='/api/client/dashboard'&&req.method==='GET'){const {rows:groups}=await db.query('SELECT jid,name,commands,elapsed_ms,heavy,last_command,present,client_plan,client_until,trial_end,client_paused,disabled_commands,client_brand,settings_revision,(SELECT coalesce(jsonb_agg(jsonb_build_object(\'instance\',a.instance,\'revision\',a.revision,\'seen_at\',a.seen_at)),\'[]\'::jsonb) FROM bot_panel_policy_ack a WHERE a.jid=bot_panel_groups.jid) AS sync_acks,'+(admin?'present':clientActive)+' AS active FROM bot_panel_groups WHERE ($2::boolean AND present) OR client_email=$1 ORDER BY name',[email,admin]);return reply(200,{name:u.full_name||u.username,admin,groups,commands:clientCommands});}
  if(path!='/api/client/settings'||req.method!=='POST'||req.headers.origin!==origin)return reply(403,{error:'Operação não autorizada.'});
