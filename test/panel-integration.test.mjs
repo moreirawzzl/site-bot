@@ -63,3 +63,17 @@ test('admin group action increments revision and bridge returns policy; unauthor
  assert.equal(poll.data.policies[0].settingsRevision,revision);
  assert.ok(calls.some(([sql,args])=>sql.startsWith('INSERT INTO bot_panel_policy_ack')&&args[2]===revision));
 });
+test('dashboard selects only WhatsApp-confirmed presence, and membership delta removes a group',async()=>{
+ calls.length=0;
+ assert.equal((await request('/api/admin/dashboard')).status,200);
+ assert.ok(calls.some(([sql])=>sql.includes('WHERE g.present AND EXISTS(SELECT 1 FROM bot_panel_presence p WHERE p.jid=g.jid AND p.present)')));
+ calls.length=0;
+ const headers={authorization:'Bearer '+'a'.repeat(64)};
+ const bad=await request('/api/bridge/poll',{method:'POST',headers,input:{instance:'moreira',membershipUpdates:[{jid:'not-a-group',present:false}]}});
+ assert.equal(bad.status,400);
+ const poll=await request('/api/bridge/poll',{method:'POST',headers,input:{instance:'moreira',connection:'online',membershipUpdates:[{jid,present:false}]}});
+ assert.equal(poll.status,200);
+ assert.ok(calls.some(([sql,args])=>sql.startsWith('INSERT INTO bot_panel_presence')&&args[0]===jid&&args[1]==='moreira'&&args[2]===false));
+ assert.ok(calls.some(([sql])=>sql.startsWith('UPDATE bot_panel_groups SET present=EXISTS')));
+ assert.ok(calls.some(([sql])=>sql.startsWith("SELECT id,jid FROM bot_panel_leave l")&&sql.includes('p.instance=$1 AND p.present')));
+});

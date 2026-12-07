@@ -53,13 +53,4 @@
   document.addEventListener('invalid',e=>{e.preventDefault();if(invalidFrame)return;invalidFrame=true;const field=e.target;const msg=field.validationMessage||'Confira os campos destacados.';const validation=field.closest('.ui-modal')?.querySelector('.ui-modal-validation');if(validation){validation.textContent=msg;validation.hidden=false}else toast(msg,'error');field.focus();setTimeout(()=>invalidFrame=false,100)},true);
   window.PaneleiroUI={toast,modal,confirm:(message,options={})=>modal({message,...options}).then(Boolean),loading};
 
-  // Short first-entry logo transition; no blocking on remote requests.
-  if(document.body.classList.contains('living-site')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    let shown=false;try{shown=sessionStorage.getItem('paneleiro-intro')==='1';sessionStorage.setItem('paneleiro-intro','1')}catch{}
-    if(!shown){
-      const intro=make('div','ui-intro');intro.setAttribute('aria-hidden','true');
-      const logo=make('img','');logo.src='/assets/favicon.svg';logo.alt='';intro.append(logo,make('strong','','PANELEIRO'),make('span','','CONECTANDO A CONVERSA'),make('div','ui-intro-progress'));document.body.append(intro);
-      setTimeout(()=>intro.classList.add('ui-intro-out'),850);setTimeout(()=>intro.remove(),1250);
-    }
-  }
 })();

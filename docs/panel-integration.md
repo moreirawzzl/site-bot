@@ -19,8 +19,8 @@ de estado do WhatsApp é separado: não duplicar tabelas ou chaves entre projeto
 - POST /api/admin/control: grava start, stop ou restart (não é uma confirmação
   de execução). POST /api/admin/group: vincular, pausar, ativar, sair, etc.
 - POST /api/bridge/poll: o supervisor do bot envia heartbeat, inventário,
-  estatísticas e confirmações das revisões. Recebe controle, ordens de saída
-  e políticas; o intervalo normal é de 15 segundos.
+  estatísticas, eventos de presença e confirmações das revisões. Recebe controle, ordens de saída
+  e políticas; o intervalo normal é de 2 segundos (agente atualizado).
 - POST /api/client/welcome, /api/client/members, /api/bridge/welcome e
   /api/bridge/member-access: operações de configuração e permissões.
 - Os endpoints bridge exigem o bearer BOT_BRIDGE_SECRET; o BOT_PANEL_URL no
