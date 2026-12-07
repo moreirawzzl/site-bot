@@ -21,7 +21,7 @@ async function run(user){
  function runTimer(ms){const found=[...timers.entries()].find(([_,v])=>v.ms===ms);assert.ok(found,'timer '+ms);timers.delete(found[0]);found[1].f()}
  return {body,main,html,runTimer,window,timers};
 }
-test('verified session writes the entire phrase in one SVG, in order, then reveals the ready page without a second fixed delay',async()=>{
+test('verified session writes the entire phrase in one SVG, in order, then skeleton for five seconds',async()=>{
  const x=await run({displayName:'guilherme moreira'});
  const cover=x.body.querySelector('.entry-cover'),stage=cover.querySelector('.entry-stage'),svg=stage.querySelector('.entry-handwriting');
  assert.equal(svg.attributes['aria-label'],'Olá, Guilherme');assert.equal(stage.children.length,1);
@@ -29,7 +29,7 @@ test('verified session writes the entire phrase in one SVG, in order, then revea
  const strokes=pen.children.map(n=>({delay:parseFloat(n.style.values['--pen-delay']),duration:parseFloat(n.style.values['--pen-duration'])}));
  assert.equal(strokes[0].delay,100);assert.ok(strokes.some(s=>s.delay===1710));assert.ok(strokes.some(s=>s.delay===2350));
  assert.ok(Math.abs(strokes.at(-1).delay+strokes.at(-1).duration-4330)<.01);
- assert.equal(x.main.inert,true);x.runTimer(4450);
+ assert.equal(x.main.inert,true);x.runTimer(5000);assert.ok(stage.querySelector('.entry-skeleton'));x.runTimer(5000);
  assert.equal(cover.isConnected,false);assert.equal(x.main.inert,false);
 });
 test('name uses safe generated paths and no raw markup',async()=>{
@@ -37,7 +37,5 @@ test('name uses safe generated paths and no raw markup',async()=>{
  assert.equal(svg.attributes['aria-label'],'Olá, <script>');assert.ok(svg.children[0].children.some(n=>n.tag==='text'&&n.textContent==='<'));
 });
 test('guest does not receive personalized welcome',async()=>{
- const x=await run(null);assert.equal(x.body.querySelector('.entry-user-name'),undefined);assert.equal(x.body.querySelector('.entry-cover'),undefined);assert.equal(x.main.inert,false);
+ const x=await run(null);assert.equal(x.body.querySelector('.entry-user-name'),undefined);assert.ok(x.body.querySelector('.entry-guest-logo'));x.runTimer(5000);assert.ok(x.body.querySelector('.entry-skeleton'));x.runTimer(5000);assert.equal(x.main.inert,false);
 });
-
- test('homepage has an early skeleton and the free group link in the hero',async()=>{const html=await readFile(new URL('../index.html',import.meta.url),'utf8');assert.match(html,/<script src="\/entry\.js"><\/script>/);assert.match(html,/<body class="living-site">\s*<div class="entry-cover entry-loading entry-initial"/);assert.match(html,/<section class="hero section-wrap"[\s\S]*?hero-free-cta[\s\S]*?Entrar no grupo grátis/);assert.doesNotMatch(source,/make\('div','entry-pending-dot'\)/);});

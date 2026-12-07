@@ -87,6 +87,11 @@ test('switching accounts invalidates previous inventory, and old stats alone can
  assert.ok(calls.some(([sql,args])=>sql.startsWith('UPDATE bot_panel_presence SET present=false')&&args[0]==='andrade'));
  assert.ok(!calls.some(([sql])=>sql.startsWith('INSERT INTO bot_panel_presence')));
  calls.length=0;
+ await request('/api/bridge/poll',{method:'POST',headers,input:{instance:'andrade',session,connection:'online',worker:true,membershipUpdates:[{jid:next,present:true}]}});
+ assert.equal(panelStatus.payload.inventoryReady,false);
+ assert.ok(calls.some(([sql,args])=>sql.startsWith('INSERT INTO bot_panel_presence')&&args[0]===next&&args[2]===true));
+
+ calls.length=0;
  await request('/api/bridge/poll',{method:'POST',headers,input:{instance:'andrade',session,connection:'online',worker:true,inventory:true,membership:[next],groups:[{jid:old,present:true}]}});
  assert.equal(panelStatus.payload.inventoryReady,true);assert.equal(panelStatus.payload.instance,'andrade');
  assert.ok(calls.some(([sql,args])=>sql.startsWith('INSERT INTO bot_panel_presence')&&Array.isArray(args[0])&&args[0][0]===next));

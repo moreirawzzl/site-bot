@@ -3,8 +3,8 @@
   'use strict';
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const precise=matchMedia('(hover: hover) and (pointer: fine)');
-  const cardSelector='.feature-card,.offer-card,.contact-card,.partner-card,.command-card,.portal-card,.hero-card,.metric,.admin-panel,.faq-item,.step-item,.command-count,.ui-demo-device';
-  const revealSelector='.living-site .section-intro,.living-site .faq-heading,.living-site .signal-strip,.living-site .feature-card,.living-site .offer-card,.living-site .step-item,.living-site .faq-item,.living-site .partner-card,.living-site .contact-card,.command-card,.portal-card,.hero-card';
+  const cardSelector='.feature-card,.offer-card,.contact-card,.partner-card,.command-card,.portal-card,.hero-card,.metric,.admin-panel,.faq-item,.step-item,.command-count,.ui-demo-device,.admin-group-card,.admin-metric,.admin-hero,.admin-group-stats > div,.profile-card,.workspace-card,.legal-card,.client-card';
+  const revealSelector='.living-site .section-intro,.living-site .faq-heading,.living-site .signal-strip,.living-site .feature-card,.living-site .offer-card,.living-site .step-item,.living-site .faq-item,.living-site .partner-card,.living-site .contact-card,.command-card,.portal-card,.hero-card,.admin-group-card,.admin-metric,.admin-panel,.admin-hero,.profile-card,.workspace-card,.legal-card,.client-card';
   const disclosures=[...document.querySelectorAll('.nav-disclosure[aria-controls]')].map(button=>({button,panel:document.getElementById(button.getAttribute('aria-controls'))})).filter(x=>x.panel);
   function setNav(d,open,focus=false){
     d.button.setAttribute('aria-expanded',String(open))
@@ -191,22 +191,32 @@
   const examples={
     menu:{title:'Oi! O que vamos fazer hoje?',lines:['⌘ Administração','▧ Mídia e utilidades','✳ Resenha e jogos']},
     figaudio:{title:'Figurinha pronta!',lines:['Prévia ilustrativa de figurinha com áudio.'],media:true},
-    ping:{title:'🏓 Pong!',lines:['Resposta recebida.','Tempo de resposta: 42 ms (exemplo)']},
+    fig:{title:'Figurinha pronta!',lines:['Imagem convertida em figurinha.'],media:true},
+    quiz:{title:'🧠 Quiz!',lines:['Qual é o maior planeta do Sistema Solar?','A) Terra  B) Júpiter  C) Marte']},
+    aura:{title:'✨ Seu saldo',lines:['Você tem 1.000 Aura (exemplo).']},
+    velha:{title:'🎮 Jogo da velha',lines:['1  2  3','4  ❌  6','7  8  9','Escolha uma casa!']},
+    cep:{title:'📍 Consulta de CEP',lines:['Exemplo de endereço: Diadema, SP.']},
+    clima:{title:'☀️ Previsão do tempo',lines:['Exemplo: São Paulo, parcialmente nublado.']},
+    traduzir:{title:'🌐 Tradução',lines:['Hello → Olá']},
+    provavel:{title:'🎲 Probabilidade',lines:['Exemplo de resposta: 73% de chance.']},
+    daily:{title:'🎁 Recompensa diária',lines:['Exemplo: você resgatou 500 Aura.']},
     adivinhe:{title:'🧩 Complete a palavra!',lines:['P _ N E L _ I R O','Dica: o bot que anima seu grupo.']}
   };
-  let selected='menu',timer=0;
+  let selected='menu',timer=0,bank=0;
+  const banks=[['menu','figaudio','fig','adivinhe'],['quiz','aura','velha','daily'],['cep','clima','traduzir','provavel']];
+  const icons={menu:'⌘',figaudio:'♫',fig:'▧',adivinhe:'✦',quiz:'🧠',aura:'✦',velha:'▦',daily:'🎁',cep:'⌖',clima:'☀',traduzir:'↔',provavel:'%'};
   function node(tag,cls,text){const e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;return e}
   function play(name){
     if(!examples[name])return;
     selected=name;clearTimeout(timer);
     for(const b of commands)b.setAttribute('aria-pressed',String(b.dataset.demo===name));
     const caption=node('span','ui-demo-day','PRÉVIA DE CONVERSA'),user=node('div','ui-demo-message ui-demo-user','.'+name);
-    if(name==='figaudio')user.prepend(node('span','ui-demo-attachment','▧  vídeo.mp4'));user.append(node('small','','agora ✓✓'));
+    if(name==='figaudio'||name==='fig')user.prepend(node('span','ui-demo-attachment',name==='figaudio'?'▧  vídeo.mp4':'▧  foto.png'));user.append(node('small','','agora ✓✓'));
     const typing=node('div','ui-demo-message ui-demo-typing');typing.setAttribute('aria-label','Bot digitando');for(let i=0;i<3;i++)typing.append(node('i',''));
     root.replaceChildren(caption,user,typing);
-    const respond=()=>{const example=examples[name],reply=node('div','ui-demo-message ui-demo-bot');reply.append(node('strong','',example.title));if(example.media){const sticker=node('div','ui-demo-sticker'),img=node('img','');img.src='/assets/favicon.svg';img.alt='Logo Paneleiro';const waves=node('div','ui-demo-wave','▂▆▃▇▅▂▆▃▇▂');waves.setAttribute('aria-hidden','true');sticker.append(img,waves);reply.append(sticker)}for(const line of example.lines)reply.append(node('span','',line));reply.append(node('small','','agora'));typing.replaceWith(reply)};
+    const respond=()=>{const example=examples[name],reply=node('div','ui-demo-message ui-demo-bot');reply.append(node('strong','',example.title));if(example.media){const sticker=node('div','ui-demo-sticker'),img=node('img','');img.src='/assets/favicon.svg';img.alt='Logo Paneleiro';const waves=node('div','ui-demo-wave','▂▆▃▇▅▂▆▃▇▂');waves.setAttribute('aria-hidden','true');sticker.append(img);if(name==='figaudio')sticker.append(waves);reply.append(sticker)}for(const line of example.lines)reply.append(node('span','',line));reply.append(node('small','','agora'));typing.replaceWith(reply)};
     if(reduce.matches)respond();else timer=setTimeout(respond,900);
   }
   for(const b of commands)b.addEventListener('click',()=>play(b.dataset.demo));
-  document.getElementById('demo-replay').addEventListener('click',()=>play(selected));
+  document.getElementById('demo-replay').addEventListener('click',()=>{bank=(bank+1)%banks.length;commands.forEach((b,i)=>{const name=banks[bank][i];b.dataset.demo=name;b.textContent=icons[name]+' .'+name});play(banks[bank][0])});
 })();

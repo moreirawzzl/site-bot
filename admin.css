@@ -30,3 +30,8 @@
 .admin-group-options{border-top:1px solid var(--line);padding-top:7px}.admin-group-options summary{color:var(--muted);font-size:12px;cursor:pointer;padding:4px 0}.admin-group-more{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:9px}.admin-group-more .leave-group{grid-column:1/-1;background:#ff626210}.admin-group-warning{font-size:11px!important;color:#f87189!important;margin:0}.admin-group-empty{grid-column:1/-1;text-align:center;padding:36px 15px;border:1px dashed var(--line);border-radius:15px;color:var(--muted)}
 .admin-page #notice{position:static}.admin-page button:hover:not(:disabled){border-color:var(--lime)}.admin-page .admin-hero .actions button:first-child{background:var(--lime);color:#131313}
 @media(max-width:520px){.admin-page .admin-hero{padding:16px}.admin-page .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-page .admin-metric{padding:13px;min-height:116px}.admin-page .admin-panel input{width:100%}}
+
+.admin-metric-live i,.admin-presence i,.admin-presence-legend i{display:block;width:9px;height:9px;border-radius:50%;background:#39ff14;box-shadow:0 0 10px #39ff1480}
+.admin-metric-live[data-live=false] i{background:#9c9c9c;box-shadow:none}
+.integration-state[data-state=online]::before{background:#39ff14;box-shadow:0 0 10px #39ff1480}
+@media(prefers-reduced-motion:no-preference){.admin-metric-live[data-live=true] i,.admin-presence i{animation:admin-live-pulse 2s ease-in-out infinite}@keyframes admin-live-pulse{50%{box-shadow:0 0 0 5px #39ff1420}}}

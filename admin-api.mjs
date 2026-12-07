@@ -71,6 +71,7 @@ export async function adminRoutes({req,path,reply,db,user,body,origin,rate}){
   const {rows:[previous]}=await c.query('SELECT payload,seen_at FROM bot_panel_status WHERE id=1 FOR UPDATE');
   const state=nextInventoryStatus(previous,{...status,instance,session,hasInventory:membership!==undefined});
   Object.assign(status,{instance,session,inventoryReady:state.inventoryReady});
+  const verifiedSession=state.online&&(state.inventoryReady||session!==null);
   // Preserve historical rows and paid plans. A stats batch is not proof of current presence.
   for(const g of groups){
    if(!validJid(g?.jid))continue;
@@ -87,13 +88,13 @@ export async function adminRoutes({req,path,reply,db,user,body,origin,rate}){
    await c.query("INSERT INTO bot_panel_presence(jid,instance,present) SELECT DISTINCT jid,$2,true FROM unnest($1::text[]) AS ids(jid) ON CONFLICT(jid,instance) DO UPDATE SET present=true,seen_at=now()",[membership,instance]);
    await c.query("UPDATE bot_panel_presence SET present=false,seen_at=now() WHERE instance=$2 AND present AND NOT(jid=ANY($1::text[]))",[membership,instance]);
   }
-  if(state.online&&state.inventoryReady&&Array.isArray(changes))for(const change of changes){
+  if(verifiedSession&&Array.isArray(changes))for(const change of changes){
    await c.query("INSERT INTO bot_panel_groups(jid,name,present) VALUES($1,$2,false) ON CONFLICT(jid) DO UPDATE SET name=CASE WHEN excluded.name='' THEN bot_panel_groups.name ELSE excluded.name END",[change.jid,clean(change.name)]);
    await c.query("INSERT INTO bot_panel_presence(jid,instance,present) VALUES($1,$2,$3) ON CONFLICT(jid,instance) DO UPDATE SET present=excluded.present,seen_at=now()",[change.jid,instance,change.present]);
   }
-  if(state.online&&state.inventoryReady)for(const ack of (Array.isArray(x.policyAcks)?x.policyAcks.slice(0,100):[])){if(!validJid(ack?.jid)||!Number.isSafeInteger(ack.revision)||ack.revision<0)continue;await c.query('INSERT INTO bot_panel_policy_ack(jid,instance,revision) SELECT jid,$2,$3 FROM bot_panel_groups WHERE jid=$1 AND settings_revision>=$3 AND EXISTS(SELECT 1 FROM bot_panel_presence p WHERE p.jid=$1 AND p.instance=$2 AND p.present) ON CONFLICT(jid,instance) DO UPDATE SET revision=GREATEST(bot_panel_policy_ack.revision,excluded.revision),seen_at=now()',[ack.jid,instance,ack.revision]);}
+  if(verifiedSession)for(const ack of (Array.isArray(x.policyAcks)?x.policyAcks.slice(0,100):[])){if(!validJid(ack?.jid)||!Number.isSafeInteger(ack.revision)||ack.revision<0)continue;await c.query('INSERT INTO bot_panel_policy_ack(jid,instance,revision) SELECT jid,$2,$3 FROM bot_panel_groups WHERE jid=$1 AND settings_revision>=$3 AND EXISTS(SELECT 1 FROM bot_panel_presence p WHERE p.jid=$1 AND p.instance=$2 AND p.present) ON CONFLICT(jid,instance) DO UPDATE SET revision=GREATEST(bot_panel_policy_ack.revision,excluded.revision),seen_at=now()',[ack.jid,instance,ack.revision]);}
   const sessionKey=session||'legacy';
-  if(state.online&&state.inventoryReady)for(const ack of (Array.isArray(x.leaveResults)?x.leaveResults.slice(0,20):[])){
+  if(verifiedSession)for(const ack of (Array.isArray(x.leaveResults)?x.leaveResults.slice(0,20):[])){
     if(!/^[a-f0-9-]{36}$/i.test(ack?.id||'')||!['success','failed'].includes(ack.status))continue;
     const {rows:[job]}=await c.query("SELECT jid FROM bot_panel_leave WHERE id=$1 AND instance=$2 AND session_key=$3 AND status='pending' FOR UPDATE",[ack.id,instance,sessionKey]);if(!job)continue;
     if(ack.status==='success')await c.query("UPDATE bot_panel_presence SET present=false,seen_at=now() WHERE jid=$1 AND instance=$2",[job.jid,instance]);
@@ -103,9 +104,9 @@ export async function adminRoutes({req,path,reply,db,user,body,origin,rate}){
   await c.query("INSERT INTO bot_panel_status(id,payload,seen_at) VALUES(1,$1,now()) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,seen_at=now()",[JSON.stringify(status)]);
   // This flag is only the current inventory, never the union of past paired phones.
   await c.query(`UPDATE bot_panel_groups g SET present=${activePresence('g.jid')} WHERE present IS DISTINCT FROM ${activePresence('g.jid')}`);
-  if(state.online&&state.inventoryReady)await c.query("UPDATE bot_panel_leave l SET status='success',finished_at=now() WHERE status='pending' AND instance=$1 AND session_key=$2 AND EXISTS(SELECT 1 FROM bot_panel_presence p WHERE p.jid=l.jid AND p.instance=$1 AND NOT p.present)",[instance,sessionKey]);
-  await c.query("UPDATE bot_panel_leave SET status='expired',finished_at=now() WHERE status='pending' AND (created_at<now()-interval '10 minutes' OR instance IS NULL OR session_key IS NULL OR ($1::boolean AND (instance IS DISTINCT FROM $2 OR session_key IS DISTINCT FROM $3)))",[state.online&&state.inventoryReady,instance,sessionKey]);
-  const {rows:leaveJobs}=state.online&&state.inventoryReady?await c.query("SELECT id,jid FROM bot_panel_leave l WHERE status='pending' AND instance=$1 AND session_key=$2 AND EXISTS(SELECT 1 FROM bot_panel_presence p WHERE p.jid=l.jid AND p.instance=$1 AND p.present) ORDER BY created_at LIMIT 10",[instance,sessionKey]):{rows:[]};
+  if(verifiedSession)await c.query("UPDATE bot_panel_leave l SET status='success',finished_at=now() WHERE status='pending' AND instance=$1 AND session_key=$2 AND EXISTS(SELECT 1 FROM bot_panel_presence p WHERE p.jid=l.jid AND p.instance=$1 AND NOT p.present)",[instance,sessionKey]);
+  await c.query("UPDATE bot_panel_leave SET status='expired',finished_at=now() WHERE status='pending' AND (created_at<now()-interval '10 minutes' OR instance IS NULL OR session_key IS NULL OR ($1::boolean AND (instance IS DISTINCT FROM $2 OR session_key IS DISTINCT FROM $3)))",[verifiedSession,instance,sessionKey]);
+  const {rows:leaveJobs}=verifiedSession?await c.query("SELECT id,jid FROM bot_panel_leave l WHERE status='pending' AND instance=$1 AND session_key=$2 AND EXISTS(SELECT 1 FROM bot_panel_presence p WHERE p.jid=l.jid AND p.instance=$1 AND p.present) ORDER BY created_at LIMIT 10",[instance,sessionKey]):{rows:[]};
   const {rows:[control]}=await c.query('SELECT running,revision FROM bot_panel_control WHERE id=1');
   const {rows:policies}=await c.query('SELECT jid,paused,paid,trial_end,client_email,client_plan,client_until,client_paused,disabled_commands,client_brand,settings_revision FROM bot_panel_groups');
   const blocked=policies.filter(g=>g.paused||g.client_paused||(g.client_email&&g.client_plan==='rent'&&(!g.client_until||new Date(g.client_until)<=new Date()))||(!g.paid&&g.trial_end&&new Date(g.trial_end)<=new Date()));

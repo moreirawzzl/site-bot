@@ -1,14 +1,5 @@
 [
   {
-    "name": "ping",
-    "category": "Utilidades",
-    "description": "Mede o tempo de resposta do bot.",
-    "example": ".ping",
-    "aliases": [],
-    "source": "hiyuki/plugins/cmds-aleatorios/ping.js",
-    "availability": "WEB_ADAPTED"
-  },
-  {
     "name": "cep",
     "category": "Utilidades",
     "description": "Consulta endereço pelo CEP.",

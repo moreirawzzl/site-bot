@@ -1,9 +1,8 @@
 import {extra,extraNames} from './extra-commands.mjs';
 import {randomInt} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {performance} from 'node:perf_hooks';
 const catalog=JSON.parse(readFileSync(new URL('catalog.json',import.meta.url),'utf8'));
-export const supported=[...["ping","cep","ddd","clima","cotacao","provavel","menu","info","oraculo","desculpa","caos","pergunta","pesquisar","dicionario","resumo"],...extraNames];
+export const supported=[...["cep","ddd","clima","cotacao","provavel","menu","info","oraculo","desculpa","caos","pergunta","pesquisar","dicionario","resumo"],...extraNames];
 const aliases={shipo:'ship',maisprovavel:'quemprovavel',tradutor:'traduzir',brincar:'brincadeira',quemprovável:'quemprovavel',jogodavelha:'velha',rankingaura:'rankaura',auradodia:'rankaura',novorankingaura:'novaaura',novorankaura:'novaaura',provável:'provavel',cmdinfo:'info',comandoinfo:'info',sobre:'info',resumir:'resumo'};
 const pick=a=>a[randomInt(a.length)];
 const answers=[
@@ -70,7 +69,7 @@ export function parse(input){
  if(!m)throw Error('Use um comando iniciado por ponto.');
  const name=aliases[m[1].toLowerCase()]||m[1].toLowerCase(),q=(m[2]||'').trim();
  if(!supported.includes(name))throw Error('Comando não autorizado no navegador.');
- if(name==='ping'&&q||name==='cep'&&!/^\d{8}$/.test(q.replace(/[-\s]/g,''))||name==='ddd'&&!/^[1-9]\d$/.test(q)||name==='clima'&&(!q||q.length>100)||name==='cotacao'&&q&&(!/^[a-z]{3}$/i.test(q)||q.toUpperCase()==='BRL')||name==='provavel'&&!q||['info','pesquisar','dicionario','resumo'].includes(name)&&!q||name==='pesquisar'&&q.length>200||name==='dicionario'&&q.length>80)throw Error('Argumentos inválidos. Consulte o catálogo.');
+ if(name==='cep'&&!/^\d{8}$/.test(q.replace(/[-\s]/g,''))||name==='ddd'&&!/^[1-9]\d$/.test(q)||name==='clima'&&(!q||q.length>100)||name==='cotacao'&&q&&(!/^[a-z]{3}$/i.test(q)||q.toUpperCase()==='BRL')||name==='provavel'&&!q||['info','pesquisar','dicionario','resumo'].includes(name)&&!q||name==='pesquisar'&&q.length>200||name==='dicionario'&&q.length>80)throw Error('Argumentos inválidos. Consulte o catálogo.');
  return {name,q};
 }
 async function json(url){const r=await fetch(url,{signal:AbortSignal.timeout(7000),redirect:'error',headers:{Accept:'application/json'}});if(!r.ok)throw Error('Consulta indisponível.');return r.json();}
@@ -87,7 +86,6 @@ export async function execute({name,q},userId){
  case 'dicionario':{const d=await json('https://pt.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(q));const defs=(d.pt||[]).flatMap(x=>(x.definitions||[]).map(y=>String(y.definition||'').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' '))).filter(Boolean).slice(0,5);if(!defs.length)throw Error('Sem definição');return '📖 '+q+'\n\n'+defs.map((x,i)=>(i+1)+'. '+x).join('\n')+'\nFonte: Wikcionário (CC BY-SA)';}
  case 'resumo':{const sentences=q.match(/[^.!?\n]+[.!?]?/g)||[q];const words=s=>s.toLowerCase().match(/[\p{L}]{4,}/gu)||[];const freq=new Map();for(const w of words(q))freq.set(w,(freq.get(w)||0)+1);const ranked=sentences.map((s,i)=>({s:s.trim(),i,score:words(s).reduce((n,w)=>n+(freq.get(w)||0),0)/Math.sqrt(words(s).length||1)})).filter(x=>x.s);return '📝 RESUMO EXTRATIVO\n\n'+ranked.sort((a,b)=>b.score-a.score).slice(0,Math.min(5,Math.max(1,Math.ceil(ranked.length/3)))).sort((a,b)=>a.i-b.i).map(x=>x.s).join('\n\n');}
 
- case 'ping': {const t=performance.now();await Promise.resolve();return '🏓 Pong! Executor web ativo. Tempo interno: '+Math.max(0,performance.now()-t).toFixed(2)+' ms (não mede WhatsApp).';}
  case 'cep':{const d=await json('https://viacep.com.br/ws/'+q.replace(/[-\s]/g,'')+'/json/');if(d.erro)throw Error('CEP não encontrado.');return [d.logradouro,d.bairro,d.localidade+' - '+d.uf,d.cep].filter(Boolean).join('\n');}
  case 'ddd':{const d=await json('https://brasilapi.com.br/api/ddd/v1/'+q);return '📞 DDD '+q+'\nEstado: '+d.state+'\nCidades: '+d.cities.slice(0,35).join(', ')+(d.cities.length>35?'\n… e outras '+(d.cities.length-35):'');}
  case 'clima':{const g=await json('https://geocoding-api.open-meteo.com/v1/search?'+new URLSearchParams({name:q,count:'5',language:'pt'}));const a=g.results?.find(x=>x.country_code==='BR')||g.results?.[0];if(!a)throw Error('Cidade não encontrada.');const d=await json('https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({latitude:String(a.latitude),longitude:String(a.longitude),current:'temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m',timezone:'auto'}));const w=d.current;return [a.name,a.admin1,a.country].filter(Boolean).join(' - ')+'\nTemperatura: '+w.temperature_2m+' °C\nSensação: '+w.apparent_temperature+' °C\nUmidade: '+w.relative_humidity_2m+'%\nVento: '+w.wind_speed_10m+' km/h\nFonte: Open-Meteo';}

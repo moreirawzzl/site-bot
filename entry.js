@@ -1,12 +1,11 @@
 /* Handwritten Portuguese greeting. The name comes only from the authenticated same-origin session. */
 (()=>{
  'use strict';
- // Block first paint only on pages with the pre-rendered opening shell.
  const early=document.readyState==='loading';
- if(early)document.documentElement.classList.add('entry-lock');
+ if(early)document.documentElement.classList.add('entry-preparing');
  function start(){
- const key='paneleiro-entry-v5',query=new URLSearchParams(location.search);
- let stored='',played=false,skipped=false,screen=document.body.querySelector('.entry-initial')||null,timers=[],siblings=[];
+ const key='paneleiro-entry-v6',query=new URLSearchParams(location.search);
+ let stored='',played=false,skipped=false,screen=null,timers=[],siblings=[],cleanupSkeleton=()=>{},phase=0;
  try{stored=sessionStorage.getItem(key)||''}catch{}
  let external=true;try{external=!document.referrer||new URL(document.referrer).origin!==location.origin}catch{}
  const nav=performance.getEntriesByType('navigation')[0]?.type;
@@ -19,40 +18,70 @@
    if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(a.target&&a.target!=='_self')||a.hasAttribute('download'))return;
    try{const url=new URL(a.href,location.href);if(url.origin===location.origin&&url.pathname!==location.pathname&&!url.pathname.startsWith('/api/'))sessionStorage.setItem(key+'-nav',JSON.stringify({path:url.pathname,at:Date.now()}))}catch{}
  },true);
- const eligible=stored!=='user'||(!internal&&external)||nav==='reload'||loginReturn;
+ const home=document.body.classList.contains('living-site');
+ const eligible=home&&(stored!=='user'||(!internal&&external)||nav==='reload'||loginReturn);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function make(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
  function delay(fn,ms){timers.push(setTimeout(fn,ms))}
  function remember(value){try{sessionStorage.setItem(key,value)}catch{}}
  function finish(){
+   phase++;cleanupSkeleton();cleanupSkeleton=()=>{};
    for(const timer of timers)clearTimeout(timer);timers=[];
    if(screen){screen.remove();screen=null;}
    for(const [e,was] of siblings)if(e.isConnected)e.inert=was;siblings=[];
-   document.documentElement.classList.remove('entry-lock');
+   document.documentElement.classList.remove('entry-lock','entry-preparing');
  }
  function cover(){
-   if(screen){
-     if(!siblings.length){siblings=[...document.body.children].filter(e=>e!==screen).map(e=>[e,e.inert]);for(const [e] of siblings)e.inert=true;}
-     screen.hidden=false;document.documentElement.classList.add('entry-lock');
-     const skip=screen.querySelector('.entry-skip');if(skip)skip.onclick=()=>{skipped=true;finish()};
-     return screen;
-   }
+   if(screen)return screen;
    screen=make('div','entry-cover');screen.setAttribute('role','region');screen.setAttribute('aria-label','Abertura do Paneleiro');
    const skip=make('button','entry-skip','Pular introdução');skip.type='button';skip.onclick=()=>{skipped=true;finish()};
    const inner=make('div','entry-stage');inner.setAttribute('aria-live','polite');screen.append(skip,inner);
    siblings=[...document.body.children].map(e=>[e,e.inert]);for(const [e] of siblings)e.inert=true;
-   document.body.append(screen);document.documentElement.classList.add('entry-lock');
+   document.body.append(screen);document.documentElement.classList.add('entry-lock');document.documentElement.classList.remove('entry-preparing');
    return screen;
  }
+ // The skeleton is built from the rendered page geometry, not a generic mockup.
+ // Only rectangles are copied: no user text, group names or credentials.
  function skeleton(stage){
-   if(!screen)return;
-   screen.classList.add('entry-loading');stage.replaceChildren();
-   const shell=make('div','entry-skeleton');shell.setAttribute('aria-label','Preparando sua página');
-   const head=make('div','entry-skeleton-header');head.append(make('span','entry-sk entry-sk-logo'),make('span','entry-sk entry-sk-short'),make('span','entry-sk entry-sk-short'));shell.append(head);
-   const hero=make('div','entry-skeleton-hero'),copy=make('div','entry-skeleton-copy');for(const cls of ['entry-sk entry-sk-short','entry-sk entry-sk-title','entry-sk entry-sk-title entry-sk-mid','entry-sk entry-sk-line','entry-sk entry-sk-line entry-sk-mid','entry-sk entry-sk-button'])copy.append(make('span',cls));
-   hero.append(copy,make('div','entry-sk entry-sk-visual'));shell.append(hero);
-   const cards=make('div','entry-skeleton-cards');for(let i=0;i<3;i++){const card=make('div','entry-skeleton-card');card.append(make('span','entry-sk entry-sk-logo'),make('span','entry-sk entry-sk-line'),make('span','entry-sk entry-sk-line entry-sk-mid'));cards.append(card)}shell.append(cards);
-   stage.append(shell);
+   if(!screen||screen.classList.contains('entry-loading'))return;
+   phase++;screen.classList.add('entry-loading');stage.replaceChildren();
+   const shell=make('div','entry-skeleton entry-skeleton-real');shell.setAttribute('aria-label','Preparando sua página');stage.append(shell);
+   function draw(){
+     if(!screen||!shell.isConnected||!document.querySelectorAll)return;
+     const width=window.innerWidth,height=window.innerHeight;
+     const shapes=[];
+     const cards='header, .hero, .ui-demo-device, .ui-demo-message, .metric, .admin-group-card, .admin-panel, .admin-hero, .feature-card, .offer-card, .contact-card, .partner-card, .portal-card, .command-card, .faq-item, .step-item, .workspace-card, .profile-card, .legal-card, .chat-window, .chat-bubble, .client-card';
+     const contents='h1,h2,h3,h4,p,small,strong,label,a,button,input,select,textarea,img,svg,.command-count,.chat-composer,.ui-demo-composer,.admin-group-stats > div';
+     function rect(node,kind){
+       if(node.closest('.entry-cover,dialog,[hidden],.motion-world,.page-glow,.ui-toasts,.ui-cookie,.ui-cursor-ring,.ui-back-top')||node.closest('[aria-hidden=true]')&&!node.matches('img,svg'))return;
+       const r=node.getBoundingClientRect(),style=getComputedStyle(node);
+       if(style.display==='none'||style.visibility==='hidden'||r.width<4||r.height<4||r.bottom<=0||r.top>=height||r.right<=0||r.left>=width)return;
+       const item=make('span','entry-sk entry-real-shape '+kind);
+       const x=Math.max(0,r.left),y=Math.max(0,r.top),w=Math.min(width,r.right)-x,h=Math.min(height,r.bottom)-y;
+       for(const [k,v] of Object.entries({left:x,top:y,width:w,height:h}))item.style.setProperty(k,v+'px');
+       item.style.setProperty('border-radius',kind==='entry-real-card'?'16px':(style.borderRadius==='0px'?'6px':style.borderRadius));
+       shapes.push(item);
+     }
+     for(const e of document.querySelectorAll(cards))rect(e,'entry-real-card');
+     for(const e of document.querySelectorAll(contents))if(!e.closest('button svg,a svg')||e.matches('button,a'))rect(e,'entry-real-content');
+     shell.replaceChildren(...shapes);
+   }
+   draw();
+   if(typeof ResizeObserver==='function'){
+     const observer=new ResizeObserver(draw);observer.observe(document.body);
+     const oldFinish=cleanupSkeleton;cleanupSkeleton=()=>{oldFinish();observer.disconnect()};
+   }
+   if(typeof MutationObserver==='function'){
+     const observer=new MutationObserver(records=>{if(records.some(r=>!screen?.contains(r.target)))draw()});observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});
+     const prev=cleanupSkeleton;cleanupSkeleton=()=>{prev();observer.disconnect()};
+   }
+   visibleDelay(finish,5000);
+ }
+ // Start timing only once the cover has had a chance to paint, and count visible time.
+ function visibleDelay(fn,ms){
+   if(typeof requestAnimationFrame!=='function'){delay(fn,ms);return;}
+   const token=phase;const start=()=>{let remaining=ms,last=performance.now();function tick(now){if(!screen||phase!==token)return;if(!document.hidden)remaining-=Math.min(100,now-last);last=now;if(remaining<=0)fn();else requestAnimationFrame(tick)}requestAnimationFrame(tick)};
+   requestAnimationFrame(()=>requestAnimationFrame(start));
  }
  // Original, monoline, handwritten letterforms: each path is a real pen stroke.
  // All of the phrase uses the same baseline and stroke weight, not two unrelated fonts.
@@ -146,37 +175,36 @@
    render(rest,hello.width+comma.width,2350,4330);
    return svg;
  }
- function revealWhenReady(){
-   if(document.readyState==='complete'||!window.addEventListener){finish();return;}
-   if(screen)skeleton(screen.querySelector('.entry-stage'));
-   window.addEventListener('load',finish,{once:true});delay(finish,4500);
- }
  function welcome(user,{force=false}={}){
-   if(!user||typeof user!=='object'||played||(skipped&&!force)||(!eligible&&!force))return false;
+   if(!home||!user||typeof user!=='object'||played||(skipped&&!force)||(!eligible&&!force))return false;
    const first=String(user.displayName||user.username||'').trim().split(/\s+/u)[0];if(!first)return false;
    const name=Array.from(first.toLocaleLowerCase('pt-BR')).slice(0,26).join('').replace(/^\p{L}/u,c=>c.toLocaleUpperCase('pt-BR'));
-   played=true;for(const timer of timers)clearTimeout(timer);timers=[];remember('user');
-   const root=cover(),stage=root.querySelector('.entry-stage');root.classList.remove('entry-loading','entry-initial');root.classList.add('entry-welcome');stage.replaceChildren();
+   phase++;played=true;cleanupSkeleton();cleanupSkeleton=()=>{};for(const timer of timers)clearTimeout(timer);timers=[];remember('user');
+   const root=cover(),stage=root.querySelector('.entry-stage');root.classList.remove('entry-loading');root.classList.add('entry-welcome');stage.replaceChildren();
    // One SVG is centered as a whole, including the comma, with a single pen style.
    const phrase=handwriting(name);if(reduced.matches)phrase.classList.add('entry-pen-static');
    stage.append(phrase);
-   delay(revealWhenReady,reduced.matches?0:4450);
+   visibleDelay(()=>skeleton(stage),5000);
    return true;
  }
  function guest(){
-   remember('guest');revealWhenReady();
+   if(!home||stored||reduced.matches){const root=cover();skeleton(root.querySelector('.entry-stage'));return;}
+   remember('guest');
+   const root=cover(),stage=root.querySelector('.entry-stage'),img=make('img','entry-guest-logo');img.src='/assets/favicon.svg';img.alt='';
+   stage.replaceChildren(img,make('strong','entry-guest-title','PANELEIRO'),make('span','entry-caption','CONECTANDO A CONVERSA'));
+   visibleDelay(()=>skeleton(stage),5000);
  }
  window.PaneleiroEntry={welcome,reset:()=>{played=false;skipped=false;remember('');finish()}};
- if(!eligible){finish();return;}
+ if(!eligible){const root=cover();skeleton(root.querySelector('.entry-stage'));return;}
  // Cover initial paint only while checking an existing session. Never block indefinitely.
  const root=cover(),stage=root.querySelector('.entry-stage');
- skeleton(stage);delay(()=>{if(!played)finish()},12000);
+ delay(()=>{if(!played&&screen)skeleton(stage)},12000);
  fetch('/api/me',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(11000)}).then(r=>r.ok?r.json():null).then(data=>{
    if(!screen||played)return;
    for(const timer of timers)clearTimeout(timer);timers=[];
    if(data?.user&&welcome(data.user))return;
    guest();
- }).catch(()=>{if(!played)finish()});
+ }).catch(()=>{if(!played&&screen)skeleton(stage)});
  }
  if(early)document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

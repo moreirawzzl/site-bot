@@ -221,13 +221,28 @@ html.entry-lock .ui-cookie{display:none}
 @media(max-width:700px){.ui-cookie{left:12px;right:12px;bottom:70px;max-width:none}}
 @media(prefers-reduced-motion:reduce){.ui-cookie{animation:none}}
 
-/* Initial HTML skeleton prevents the completed page flashing before deferred initialization. */
-.entry-initial[hidden]{display:none}
-html.entry-lock .entry-initial[hidden]{display:grid}
-html.entry-lock body > :not(.entry-cover){visibility:hidden!important}
-html.entry-lock .entry-cover{visibility:visible!important}
-.entry-loading .entry-stage{display:grid;min-height:100vh;height:auto;align-content:start;padding:0}
-.entry-cover .entry-skeleton-header{padding-right:170px}
-:root .living-site .hero-free-cta{background:#25d366;color:#071e12;border-color:#25d366;box-shadow:0 8px 30px #25d36630;font-weight:800}
-:root .living-site .hero-free-cta:hover{background:#56e58b;border-color:#56e58b;color:#071e12}
-@media(max-width:640px){.entry-cover .entry-skeleton-header{padding-right:125px}}
+/* Live-page skeletons reuse the actual geometry of its header, controls and cards. */
+.entry-cover.entry-loading .entry-stage{width:100%;height:100%;min-height:0;padding:0;display:block;position:relative}
+.entry-skeleton-real{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;display:block;overflow:hidden}
+.entry-skeleton-real .entry-real-shape{position:absolute;display:block;min-height:0;pointer-events:none}
+.entry-skeleton-real .entry-real-card{background:var(--surface);border:1px solid var(--line);animation:none}
+.entry-skeleton-real .entry-real-content{z-index:1}
+.entry-cover.entry-loading .entry-skip{background:var(--surface);color:var(--ink);border-color:var(--line)}
+/* The interactive WhatsApp preview is the first section, with a side command picker. */
+.ui-experience#inicio{min-height:calc(100svh - 74px);padding-block:40px 56px;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,64px)}
+.ui-experience-copy h1{font-size:clamp(46px,7vw,94px);line-height:.99;margin:8px 0;letter-spacing:-.065em;color:var(--ink)}
+.ui-experience-copy h1 span{color:var(--ink)}
+.ui-demo-layout{display:grid;grid-template-columns:minmax(112px,145px) minmax(0,350px);gap:16px;align-items:center;justify-content:center;width:100%}
+.ui-demo-controls{display:grid;gap:9px;justify-content:stretch;align-content:start}
+.ui-demo-controls button{text-align:left;white-space:nowrap;min-height:42px}
+.ui-demo-controls button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+.ui-demo-controls #demo-replay{text-align:center;min-height:42px;font-size:21px}
+.ui-demo-device{width:100%}
+@media(max-width:1000px){.ui-demo-layout{grid-template-columns:minmax(0,350px);justify-items:center}.ui-demo-controls{display:flex;justify-content:center;flex-wrap:wrap}.ui-demo-controls button{min-height:36px;padding:6px 10px;font-size:12px}}
+@media(max-width:800px){.ui-experience#inicio{grid-template-columns:1fr;padding-block:35px 45px;min-height:0}.ui-experience-copy{text-align:center;justify-items:center}.ui-demo-layout{grid-template-columns:minmax(0,350px)}}
+:is(.admin-group-card,.admin-metric,.admin-panel,.admin-hero,.portal-card,.profile-card,.workspace-card,.legal-card,.client-card){transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;--ui-glow:#ffffff24;--ui-glow-edge:color-mix(in srgb,var(--accent) 65%,transparent)}
+:is(.admin-group-card,.admin-metric,.portal-card,.profile-card,.workspace-card,.legal-card,.client-card):hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 40%,var(--line));box-shadow:0 10px 24px #0003}
+@media(prefers-reduced-motion:reduce){:is(.admin-group-card,.admin-metric,.portal-card,.profile-card,.workspace-card,.legal-card,.client-card):hover{transform:none}}
+
+html.entry-preparing body{visibility:hidden}
+html.entry-preparing{background:var(--bg,#080808)}
