@@ -55,6 +55,46 @@
   window.addEventListener('blur',()=>{pending=null;unlight()})
   precise.addEventListener('change',unlight)
 
+  // Extra microinteractions from the reference: subtle motion, desktop pointers only.
+  // Native pointer and clicks remain unchanged; the halo is purely decorative.
+  if(document.body.classList.contains('living-site')){
+    const ring=document.createElement('span');ring.className='ui-cursor-ring';ring.setAttribute('aria-hidden','true');document.body.append(ring);
+    const tiltSelector='.feature-card,.offer-card,.partner-card';
+    const magneticSelector='.hero-actions .button--primary,.ui-experience .group-free-cta,.offer-card .button,.contact-card .button,.header-cta';
+    let tilted=null,magnet=null,point=null,raf=0;
+    function resetMotion(){
+      if(tilted){tilted.classList.remove('ui-tilt');tilted=null}
+      if(magnet){magnet.classList.remove('ui-magnetic');magnet=null}
+      ring.classList.remove('is-visible','is-action');point=null;
+    }
+    function move(){
+      raf=0;const e=point;
+      if(!e||!precise.matches||reduce.matches||document.documentElement.classList.contains('entry-lock')){resetMotion();return}
+      const target=e.target instanceof Element?e.target:null;if(!target){resetMotion();return}
+      if(target.closest('dialog,input,select,textarea,[contenteditable]')){resetMotion();return}
+      ring.style.setProperty('--cursor-x',e.clientX+'px');ring.style.setProperty('--cursor-y',e.clientY+'px');ring.classList.add('is-visible');ring.classList.toggle('is-action',!!target.closest('a,button,summary'));
+      const nextTilt=target.closest(tiltSelector);
+      if(tilted!==nextTilt){tilted?.classList.remove('ui-tilt');tilted=nextTilt}
+      if(tilted){
+        const r=tilted.getBoundingClientRect(),x=(e.clientX-r.left)/Math.max(1,r.width)-.5,y=(e.clientY-r.top)/Math.max(1,r.height)-.5;
+        tilted.style.setProperty('--tilt-x',Math.max(-4,Math.min(4,-y*8))+'deg');
+        tilted.style.setProperty('--tilt-y',Math.max(-4,Math.min(4,x*8))+'deg');tilted.classList.add('ui-tilt');
+      }
+      const nextMagnet=target.closest(magneticSelector);
+      if(magnet!==nextMagnet){magnet?.classList.remove('ui-magnetic');magnet=nextMagnet}
+      if(magnet){
+        const r=magnet.getBoundingClientRect();
+        magnet.style.setProperty('--magnet-x',Math.max(-7,Math.min(7,(e.clientX-r.left-r.width/2)*.09))+'px');
+        magnet.style.setProperty('--magnet-y',Math.max(-5,Math.min(5,(e.clientY-r.top-r.height/2)*.14))+'px');magnet.classList.add('ui-magnetic');
+      }
+    }
+    document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!precise.matches||reduce.matches){resetMotion();return}point=e;if(!raf)raf=requestAnimationFrame(move)},{passive:true});
+    document.addEventListener('pointerleave',resetMotion);window.addEventListener('blur',resetMotion);window.addEventListener('scroll',resetMotion,{passive:true});reduce.addEventListener('change',resetMotion);precise.addEventListener('change',resetMotion);
+    const top=document.createElement('button');top.className='ui-back-top';top.type='button';top.textContent='↑';top.setAttribute('aria-label','Voltar ao topo');top.hidden=true;
+    document.body.append(top);const updateTop=()=>{top.hidden=scrollY<500};updateTop();window.addEventListener('scroll',updateTop,{passive:true});
+    top.addEventListener('click',()=>window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'}));
+  }
+
   // Only hide content when the observer is installed. Once revealed it remains visible.
   const seen=new WeakSet(),queued=new Set()
   let observer=null
