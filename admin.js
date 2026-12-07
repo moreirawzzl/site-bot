@@ -24,7 +24,7 @@ async function action(path,data,question){
   if(question&&!(await PaneleiroUI.confirm(question,{danger:['leave','unlink','pause','stop'].includes(data.action)})))return;
   if(!apiAvailable)throw Error('A API ficou indisponível. Atualize e tente novamente.');
   await api(path,data);
-  if(data.action==='leave'){pendingLeave.set(data.jid,Date.now());PaneleiroUI.toast('Ordem enviada. Aguardando confirmação do WhatsApp.','info')}
+  if(data.action==='leave'){pendingLeave.set(data.jid,{at:Date.now(),instance:snapshot?.integration?.instance,session:snapshot?.status?.payload?.session});PaneleiroUI.toast('Ordem enviada. Aguardando confirmação do WhatsApp.','info')}
   else if(path==='group'){pendingPolicy.set(data.jid,Number(snapshot?.groups.find(g=>g.jid===data.jid)?.settings_revision||0)+1);PaneleiroUI.toast('Configuração gravada. Aguardando aplicação no bot.','info')}
   else PaneleiroUI.toast('Comando enviado ao agente.','info');
   $('notice').textContent='Pedido registrado — o status abaixo representa a confirmação real.';
@@ -57,18 +57,18 @@ function groupCard(g,connected,open){
 function render(){
  if(!snapshot)return;
  const {status,control,groups,audit,integration}=snapshot,fresh=!!integration?.fresh,connected=fresh&&status?.payload?.connection==='online';
- const present=groups.filter(g=>g.present===true);
- for(const [jid] of pendingLeave){const g=present.find(g=>g.jid===jid);if(!g){pendingLeave.delete(jid);PaneleiroUI.toast('Saída do grupo confirmada pelo WhatsApp.','success')}else if(['failed','expired'].includes(g.leave_status)){pendingLeave.delete(jid);PaneleiroUI.toast('O WhatsApp não confirmou a saída.','error')}}
+ const ready=connected&&integration?.inventoryReady===true;const present=ready?groups.filter(g=>g.present===true):[];
+ for(const [jid,job] of pendingLeave){if(!ready)continue;const g=present.find(g=>g.jid===jid);if(job.instance!==integration.instance||job.session!==status?.payload?.session){pendingLeave.delete(jid);PaneleiroUI.toast('Sessão do WhatsApp mudou. Confira o grupo novamente.','info')}else if(!g){pendingLeave.delete(jid);PaneleiroUI.toast('Grupo removido do inventário atual.','success')}else if(['failed','expired'].includes(g.leave_status)){pendingLeave.delete(jid);PaneleiroUI.toast('O WhatsApp não confirmou a saída.','error')}}
  for(const [jid,revision] of pendingPolicy){const g=present.find(g=>g.jid===jid);if(!g)pendingPolicy.delete(jid);else if(Number(g.settings_revision)>=revision&&syncState(g,connected)==='synced'){pendingPolicy.delete(jid);PaneleiroUI.toast('Alteração aplicada no bot.','success')}}
  $('connection').textContent=(fresh?(statuses[status?.payload?.connection]||'Estado desconhecido'):'Sem sinal recente do agente')+' • Desejado: '+(control.running?'ligado':'desligado');
- $('integration-state').textContent=!integration?.configured?'Integração não configurada no servidor.':!fresh?'API ativa • agente sem sinal recente.':connected?'API ativa • WhatsApp conectado.':'API ativa • agente conectado, WhatsApp '+(status?.payload?.connection||'indisponível')+'.';
- $('integration-state').dataset.state=connected?'online':fresh?'waiting':'offline';
+ $('integration-state').textContent=!integration?.configured?'Integração não configurada no servidor.':!fresh?'API ativa • agente sem sinal recente.':connected?(ready?'API ativa • WhatsApp conectado • inventário atual confirmado.':'WhatsApp conectado • aguardando o inventário desta sessão.'):'API ativa • agente conectado, WhatsApp '+(status?.payload?.connection||'indisponível')+'.';
+ $('integration-state').dataset.state=ready?'online':fresh?'waiting':'offline';
  $('dashboard-sync').textContent='Último sinal: '+date(integration?.lastSeen)+' • painel atualizado em '+date(integration?.serverTime);
  const metrics=[['Grupos presentes',fmt(present.length),'Presença confirmada','●'],['Comandos',fmt(present.reduce((n,g)=>n+Number(g.commands||0),0)),'Nos grupos atuais','⌘'],['Testes ativos',fmt(present.filter(g=>g.access==='trial').length),'Acesso temporário','◷'],['Planos pagos',fmt(present.filter(g=>g.access==='paid').length),'Grupos ativos pagos','✓'],['Memória RAM',fresh?fmt(Math.round(Number(status?.payload?.rss||0)/1048576))+' MB':'—','Processo do bot','▥']];
  const mSig=JSON.stringify(metrics);if(mSig!==metricsSignature){metricsSignature=mSig;$('metrics').replaceChildren(...metrics.map(v=>metric(...v)))}
  const q=$('search-groups').value.toLowerCase(),filtered=present.filter(g=>(g.name+' '+g.jid).toLowerCase().includes(q));$('group-count').textContent=filtered.length+' de '+present.length+' grupos';
  const gs=JSON.stringify([connected,q,filtered.map(g=>[g.jid,g.name,g.commands,g.elapsed_ms,g.heavy,g.last_command,g.access,g.client_email,g.client_plan,g.client_until,g.trial_end,g.leave_status,g.paused,syncState(g,connected),pendingLeave.has(g.jid)])]);
- if(gs!==groupSignature){groupSignature=gs;const open=new Set([...$('groups').querySelectorAll('details[open]')].map(d=>d.closest('[data-jid]').dataset.jid));$('groups').replaceChildren(...filtered.map(g=>groupCard(g,connected,open.has(g.jid))));if(!filtered.length){const empty=el('div',undefined,'admin-group-empty');empty.append(el('strong',q?'Nenhum grupo encontrado':'Nenhum grupo presente confirmado'),el('p',q?'Tente outro nome.':'A lista será preenchida pelo inventário real do WhatsApp.'));$('groups').append(empty)}}
+ if(gs!==groupSignature){groupSignature=gs;const open=new Set([...$('groups').querySelectorAll('details[open]')].map(d=>d.closest('[data-jid]').dataset.jid));$('groups').replaceChildren(...filtered.map(g=>groupCard(g,connected,open.has(g.jid))));if(!filtered.length){const empty=el('div',undefined,'admin-group-empty');empty.append(el('strong',q?'Nenhum grupo encontrado':'Nenhum grupo presente confirmado'),el('p',q?'Tente outro nome.':ready?'A sessão atual não participa de nenhum grupo.':'Aguardando a confirmação dos grupos na sessão atual do WhatsApp.'));$('groups').append(empty)}}
  const as=JSON.stringify(audit);if(as!==auditSignature){auditSignature=as;$('audit').replaceChildren(...audit.map(a=>el('p',date(a.created_at)+' • '+a.action+(a.target?' • '+a.target:''))))}
 }
 function disableActions(){apiAvailable=false;document.querySelectorAll('[data-control],#groups button').forEach(b=>b.disabled=true)}
@@ -80,7 +80,7 @@ async function refresh(force=false){
   const data=await api('dashboard');if(!data.control||!Array.isArray(data.groups)||!Array.isArray(data.audit)||!data.integration)throw Error('Resposta incompleta da API administrativa.');
   if(!apiAvailable)groupSignature='';apiAvailable=true;snapshot=data;$('gate').hidden=true;$('dashboard').hidden=false;render();document.querySelectorAll('[data-control]').forEach(b=>b.disabled=false);
  }catch(e){disableActions();if(e.status===401||e.status===403){snapshot=null;groupSignature=metricsSignature=auditSignature='';$('dashboard').hidden=true;$('metrics').replaceChildren();$('groups').replaceChildren();$('audit').replaceChildren();$('gate').hidden=false;$('message').textContent='Sessão encerrada ou conta sem autorização administrativa.';$('admin-relogin').hidden=false;}
-  else if(snapshot){$('integration-state').textContent='API indisponível • últimos dados recebidos. Ações bloqueadas até reconectar.';$('integration-state').dataset.state='offline';$('dashboard-sync').textContent='Última atualização: '+date(snapshot.integration?.serverTime);}
+  else if(snapshot){$('groups').replaceChildren();$('metrics').replaceChildren();$('group-count').textContent='Aguardando sincronização';groupSignature=metricsSignature='';$('integration-state').textContent='API indisponível • aguardando confirmação da sessão. Dados anteriores ocultos.';$('integration-state').dataset.state='offline';$('dashboard-sync').textContent='Última atualização: '+date(snapshot.integration?.serverTime);}
   else{$('gate').hidden=false;$('dashboard').hidden=true;$('message').textContent=e.message;$('admin-retry').hidden=false;}
  }finally{done();refreshing=false}
 }

@@ -1,3 +1,4 @@
+import {activePresence} from './panel-presence.mjs';
 const jidOk=s=>typeof s==='string'&&/^\d{5,25}@(s\.whatsapp\.net|lid)$/.test(s);
 const groupOk=s=>typeof s==='string'&&/^\d+(?:-\d+)?@g\.us$/.test(s)&&s.length<100;
 const commandAliases={fig:'sticker',s:'sticker',jogodavelha:'velha','auto-sticker':'autosticker'};
@@ -23,7 +24,7 @@ export async function memberAccess({db,x,reply,admin=false,email='',bridge=false
  const c=await db.connect();let result;
  try{
  await c.query('BEGIN');
- const group=await c.query('SELECT jid FROM bot_panel_groups WHERE jid=$1 AND '+(bridge?'true':'present AND ($2::boolean OR (client_email=$3 AND '+clientActive+'))')+' FOR UPDATE',bridge?[x.jid]:[x.jid,admin,email]);
+ const group=await c.query('SELECT jid FROM bot_panel_groups WHERE jid=$1 AND '+(bridge?'true':'present AND ($2::boolean OR (client_email=$3 AND '+clientActive+')) AND '+activePresence())+' FOR UPDATE',bridge?[x.jid]:[x.jid,admin,email]);
  if(!group.rowCount){await c.query('ROLLBACK');return x.action==='check'?reply(200,{allowed:true}):reply(403,{error:'Grupo não vinculado ou sem acesso ativo.'});}
  if(x.action==='list'){
  const {rows}=await c.query('SELECT a.*,coalesce(u.commands,0) AS used_commands,coalesce(u.stickers,0) AS used_stickers FROM bot_member_access a LEFT JOIN bot_member_usage u ON u.jid=a.jid AND u.member=a.member AND u.day='+today+' WHERE a.jid=$1 ORDER BY a.member',[x.jid]);result={members:rows};

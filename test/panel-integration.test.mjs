@@ -6,11 +6,12 @@ process.env.ADMIN_EMAIL='owner@example.test';
 process.env.BOT_BRIDGE_SECRET='a'.repeat(64);
 const {adminRoutes}=await import('../admin-api.mjs');
 const origin='https://example.test',jid='123456@g.us',owner={id:'owner',email:'owner@example.test',google_sub:'verified-owner',verified_at:new Date()};
-const calls=[];let revision=4;
+const calls=[];let revision=4;let panelStatus={payload:{connection:'online',worker:true,instance:'moreira',inventoryReady:true,session:null,uptime:0},seen_at:new Date()};
 const query=async(sql,args=[])=>{
  calls.push([sql,args]);
  if(sql.startsWith('SELECT running'))return {rows:[{running:true,revision:0}]};
- if(sql.startsWith('SELECT payload'))return {rows:[{payload:{connection:'online',worker:true},seen_at:new Date()}]};
+ if(sql.startsWith('SELECT payload'))return {rows:[panelStatus]};
+ if(sql.startsWith('INSERT INTO bot_panel_status')){panelStatus={payload:JSON.parse(args[0]),seen_at:new Date()};return {rows:[],rowCount:1};}
  if(sql.startsWith('SELECT g.jid'))return {rows:[{jid,present:true,settings_revision:revision,sync_acks:[{instance:'moreira',revision,seen_at:new Date()}]}]};
  if(sql.startsWith('SELECT action,target'))return {rows:[]};
  if(sql.startsWith('SELECT jid,paused'))return {rows:[{jid,paused:true,paid:true,settings_revision:revision,disabled_commands:[],client_brand:{}}]};
@@ -66,14 +67,30 @@ test('admin group action increments revision and bridge returns policy; unauthor
 test('dashboard selects only WhatsApp-confirmed presence, and membership delta removes a group',async()=>{
  calls.length=0;
  assert.equal((await request('/api/admin/dashboard')).status,200);
- assert.ok(calls.some(([sql])=>sql.includes('WHERE g.present AND EXISTS(SELECT 1 FROM bot_panel_presence p WHERE p.jid=g.jid AND p.present)')));
+ assert.ok(calls.some(([sql])=>sql.includes("s.payload->>'instance'=p.instance")&&sql.includes("s.payload->>'inventoryReady'='true'")&&sql.includes('p.jid=g.jid AND p.present')));
  calls.length=0;
  const headers={authorization:'Bearer '+'a'.repeat(64)};
  const bad=await request('/api/bridge/poll',{method:'POST',headers,input:{instance:'moreira',membershipUpdates:[{jid:'not-a-group',present:false}]}});
  assert.equal(bad.status,400);
- const poll=await request('/api/bridge/poll',{method:'POST',headers,input:{instance:'moreira',connection:'online',membershipUpdates:[{jid,present:false}]}});
+ const poll=await request('/api/bridge/poll',{method:'POST',headers,input:{instance:'moreira',connection:'online',worker:true,membershipUpdates:[{jid,present:false}]}});
  assert.equal(poll.status,200);
  assert.ok(calls.some(([sql,args])=>sql.startsWith('INSERT INTO bot_panel_presence')&&args[0]===jid&&args[1]==='moreira'&&args[2]===false));
- assert.ok(calls.some(([sql])=>sql.startsWith('UPDATE bot_panel_groups SET present=EXISTS')));
- assert.ok(calls.some(([sql])=>sql.startsWith("SELECT id,jid FROM bot_panel_leave l")&&sql.includes('p.instance=$1 AND p.present')));
+ assert.ok(calls.some(([sql])=>sql.startsWith('UPDATE bot_panel_groups g SET present=EXISTS')));
+ assert.ok(calls.some(([sql])=>sql.startsWith("SELECT id,jid FROM bot_panel_leave l")&&sql.includes('p.instance=$1 AND p.present')&&sql.includes('session_key=$2')));
+});
+
+test('switching accounts invalidates previous inventory, and old stats alone cannot make groups present',async()=>{
+ const headers={authorization:'Bearer '+'a'.repeat(64)},old='123456@g.us',next='789000@g.us',session='1a2b3c4d-1234-4567-8910-abcdef123456';
+ calls.length=0;
+ const r=await request('/api/bridge/poll',{method:'POST',headers,input:{instance:'andrade',session,connection:'online',worker:true,groups:[{jid:old,present:true}]}});
+ assert.equal(r.status,200);assert.equal(panelStatus.payload.inventoryReady,false);
+ assert.ok(calls.some(([sql,args])=>sql.startsWith('UPDATE bot_panel_presence SET present=false')&&args[0]==='andrade'));
+ assert.ok(!calls.some(([sql])=>sql.startsWith('INSERT INTO bot_panel_presence')));
+ calls.length=0;
+ await request('/api/bridge/poll',{method:'POST',headers,input:{instance:'andrade',session,connection:'online',worker:true,inventory:true,membership:[next],groups:[{jid:old,present:true}]}});
+ assert.equal(panelStatus.payload.inventoryReady,true);assert.equal(panelStatus.payload.instance,'andrade');
+ assert.ok(calls.some(([sql,args])=>sql.startsWith('INSERT INTO bot_panel_presence')&&Array.isArray(args[0])&&args[0][0]===next));
+ assert.ok(calls.some(([sql,args])=>sql.includes('NOT(jid=ANY($1::text[]))')&&args[1]==='andrade'));
+ await request('/api/bridge/poll',{method:'POST',headers,input:{instance:'andrade',session:'2a2b3c4d-1234-4567-8910-abcdef123456',connection:'online',worker:true,groups:[]}});
+ assert.equal(panelStatus.payload.inventoryReady,false);
 });
