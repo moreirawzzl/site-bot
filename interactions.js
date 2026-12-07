@@ -91,10 +91,11 @@
     document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!precise.matches||reduce.matches){resetMotion();return}point=e;if(!raf)raf=requestAnimationFrame(move)},{passive:true});
     document.addEventListener('pointerleave',resetMotion);window.addEventListener('blur',resetMotion);window.addEventListener('scroll',resetMotion,{passive:true});reduce.addEventListener('change',resetMotion);precise.addEventListener('change',resetMotion);
     // Spotlight de página: o fundo escuro "ganha luz" onde o mouse está.
-    const spot=document.createElement('div');spot.className='ui-page-spot';spot.setAttribute('aria-hidden','true');document.body.prepend(spot);
+    const spot=document.createElement('div');spot.className='ui-page-spot';spot.setAttribute('aria-hidden','true');(document.querySelector('.motion-world')||document.body).append(spot);
     let spotFrame=0,spotEvent=null;
     document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!precise.matches||reduce.matches)return;spotEvent=e;if(!spotFrame)spotFrame=requestAnimationFrame(()=>{spotFrame=0;if(!spotEvent)return;spot.style.setProperty('--spot-x',spotEvent.clientX+'px');spot.style.setProperty('--spot-y',spotEvent.clientY+'px');spot.classList.add('is-on')})},{passive:true});
-    document.addEventListener('pointerleave',()=>spot.classList.remove('is-on'));
+    const clearSpot=()=>{spotEvent=null;spot.classList.remove('is-on')};
+    document.addEventListener('pointerleave',clearSpot);window.addEventListener('blur',clearSpot);reduce.addEventListener('change',clearSpot);precise.addEventListener('change',clearSpot);
     // Aviso de cookies: só cookies necessários existem hoje, então não há chaves falsas de "marketing".
     try{
       if(localStorage.getItem('paneleiro-cookie-notice')!=='ok'){

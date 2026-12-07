@@ -196,13 +196,19 @@ html.entry-lock .ui-back-top,html.entry-lock .ui-cursor-ring{visibility:hidden}
 .living-site .site-header .header-inner{transition:min-height .25s ease,gap .25s ease}
 .living-site .site-header .brand-mark{transition:width .25s ease,height .25s ease}
 .living-site .site-header.ui-scrolled .header-inner{min-height:54px}
-.living-site .site-header.ui-scrolled .brand-mark{width:30px;height:30px}
+.living-site .site-header.ui-scrolled .brand-mark{width:30px;height:30px;border-radius:9px}
+.living-site .site-header.ui-scrolled .brand-mark svg{width:25px;height:25px}
+.living-site .site-header.ui-scrolled :is(.nav-disclosure,.theme-toggle,.ui-sound-toggle){height:34px;min-height:34px}
+.living-site .site-header.ui-scrolled :is(.header-cta,.account-trigger,.admin-shortcut){min-height:34px}
 .living-site .site-header.ui-scrolled .brand-copy small{display:none}
 /* Feedback ao passar e ao clicar. */
 .living-site .button:active{transform:scale(.96);transition-duration:.08s}
 .living-site :is(.feature-card,.offer-card,.partner-card,.command-card):hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
 /* Spotlight da página inteira. */
-.ui-page-spot{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(circle 360px at var(--spot-x,50%) var(--spot-y,50%),color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%)}
+.ui-page-spot{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .18s;background:radial-gradient(circle 420px at var(--spot-x,50%) var(--spot-y,50%),#ffffff23, #ffffff0e 42%,transparent 100%)}
+:root[data-theme=light] .ui-page-spot{background:radial-gradient(circle 420px at var(--spot-x,50%) var(--spot-y,50%),#00000014,transparent 100%)}
+.living-site{--ui-glow:#ffffff30;--ui-glow-edge:color-mix(in srgb,var(--accent) 50%,transparent)}
+:root[data-theme=light] .living-site{--ui-glow:#00000017}
 .ui-page-spot.is-on{opacity:1}
 html.entry-lock .ui-page-spot{display:none}
 @media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.ui-page-spot{display:none}}
