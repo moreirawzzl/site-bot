@@ -10,7 +10,7 @@ let remaining=5,session=null,attempts=0,windowStart=Date.now(),pending=false;
 const history=new Map();
 const limits=new Map();let nextMessage=0;
 function limited(key,max,ms){const now=Date.now();let v=limits.get(key);if(!v||v.until<=now){v={count:0,until:now+ms};limits.set(key,v);}return ++v.count>max?Math.ceil((v.until-now)/1000):0;}
-const assets=new Map([['/','index.html'],['/index.html','index.html'],['/converse','converse.html'],['/converse.html','converse.html'],['/styles.css','styles.css'],['/script.js','script.js'],['/theme.js','theme.js'],['/converse.css','converse.css'],['/converse.js','converse.js'],['/catalog.json','catalog.json'],['/assets/favicon.svg','assets/favicon.svg'],['/assets/paneleiro-banner.svg','assets/paneleiro-banner.svg']]);
+const assets=new Map([['/','index.html'],['/index.html','index.html'],['/converse','converse.html'],['/converse.html','converse.html'],['/styles.css','styles.css'],['/script.js','script.js'],['/theme.js','theme.js'],['/feedback.js','feedback.js'],['/interactions.js','interactions.js'],['/interactions.css','interactions.css'],['/converse.css','converse.css'],['/converse.js','converse.js'],['/catalog.json','catalog.json'],['/assets/favicon.svg','assets/favicon.svg'],['/assets/paneleiro-banner.svg','assets/paneleiro-banner.svg']]);
 const mime={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',json:'application/json',svg:'image/svg+xml'};
 const cookie=(value,age)=>'paneleiro_test='+value+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+age;
 const server=http.createServer(async(req,res)=>{
