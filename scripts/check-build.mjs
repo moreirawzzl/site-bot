@@ -13,3 +13,22 @@ await cp('assets','public/assets',{recursive:true});
 console.log('Public output generated.');
 
 await copyFile('paneleiro-connect.mjs','public/assets/paneleiro-connect.mjs');
+
+/* Version local JS/CSS references from their real build bytes, not a manual release number. */
+import {createHash} from 'node:crypto';
+import {writeFile} from 'node:fs/promises';
+const versions = new Map();
+for (const file of await readdir('public')) {
+  if (!/\.(?:js|css)$/.test(file)) continue;
+  versions.set(file, createHash('sha256').update(await readFile('public/'+file)).digest('hex').slice(0,16));
+}
+for (const page of await readdir('public')) {
+  if (!page.endsWith('.html')) continue;
+  const path = 'public/'+page;
+  const html = await readFile(path,'utf8');
+  const versioned = html.replace(/\b(src|href)=(["'])(\/?)([\w.-]+\.(?:js|css))(?:\?v=[\w.-]+)?\2/g,
+    (match, attr, quote, slash, file) => versions.has(file)
+      ? attr+'='+quote+slash+file+'?v='+versions.get(file)+quote : match);
+  await writeFile(path,versioned);
+}
+console.log('Public JavaScript and CSS references versioned by content.');
