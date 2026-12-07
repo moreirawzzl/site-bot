@@ -3,12 +3,20 @@
 (()=>{
  'use strict';
  const key='paneleiro-entry-v4',query=new URLSearchParams(location.search);
- let stored='',played=false,screen=null,timers=[],siblings=[];
+ let stored='',played=false,skipped=false,screen=null,timers=[],siblings=[];
  try{stored=sessionStorage.getItem(key)||''}catch{}
  let external=true;try{external=!document.referrer||new URL(document.referrer).origin!==location.origin}catch{}
  const nav=performance.getEntriesByType('navigation')[0]?.type;
  const loginReturn=query.get('welcome')==='1'||query.get('account')==='1'&&!query.has('adminLogin');
- const eligible=stored!=='user'||external||nav==='reload'||loginReturn;
+ // Referrer-Policy no-referrer intentionally hides same-site link referrals, too.
+ // Mark a same-tab menu link without storing identity, and consume it once.
+ let internal=false;try{const next=JSON.parse(sessionStorage.getItem(key+'-nav')||'null');sessionStorage.setItem(key+'-nav','');internal=next?.path===location.pathname&&Date.now()-next.at<15000}catch{}
+ document.addEventListener?.('click',e=>{
+   const a=e.target?.closest?.('a[href]');
+   if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(a.target&&a.target!=='_self')||a.hasAttribute('download'))return;
+   try{const url=new URL(a.href,location.href);if(url.origin===location.origin&&url.pathname!==location.pathname&&!url.pathname.startsWith('/api/'))sessionStorage.setItem(key+'-nav',JSON.stringify({path:url.pathname,at:Date.now()}))}catch{}
+ },true);
+ const eligible=stored!=='user'||(!internal&&external)||nav==='reload'||loginReturn;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function make(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
  function delay(fn,ms){timers.push(setTimeout(fn,ms))}
@@ -22,7 +30,7 @@
  function cover(){
    if(screen)return screen;
    screen=make('div','entry-cover');screen.setAttribute('role','region');screen.setAttribute('aria-label','Abertura do Paneleiro');
-   const skip=make('button','entry-skip','Pular introdução');skip.type='button';skip.onclick=finish;
+   const skip=make('button','entry-skip','Pular introdução');skip.type='button';skip.onclick=()=>{skipped=true;finish()};
    const inner=make('div','entry-stage');inner.setAttribute('aria-live','polite');screen.append(skip,inner);
    siblings=[...document.body.children].map(e=>[e,e.inert]);for(const [e] of siblings)e.inert=true;
    document.body.append(screen);document.documentElement.classList.add('entry-lock');
@@ -39,7 +47,7 @@
    stage.append(shell);delay(finish,5000);
  }
  function welcome(user,{force=false}={}){
-   if(!user||typeof user!=='object'||played||(!eligible&&!force))return false;
+   if(!user||typeof user!=='object'||played||(skipped&&!force)||(!eligible&&!force))return false;
    const name=String(user.displayName||user.username||'').trim().slice(0,80);if(!name)return false;
    played=true;for(const timer of timers)clearTimeout(timer);timers=[];remember('user');
    const root=cover(),stage=root.querySelector('.entry-stage');root.classList.add('entry-welcome');stage.replaceChildren();
@@ -60,7 +68,7 @@
    stage.replaceChildren(img,make('strong','entry-guest-title','PANELEIRO'),make('span','entry-caption','CONECTANDO A CONVERSA'));
    delay(finish,850);
  }
- window.PaneleiroEntry={welcome,reset:()=>{played=false;remember('');finish()}};
+ window.PaneleiroEntry={welcome,reset:()=>{played=false;skipped=false;remember('');finish()}};
  if(!eligible)return;
  // Cover initial paint only while checking an existing session. Never block indefinitely.
  const root=cover(),stage=root.querySelector('.entry-stage');
