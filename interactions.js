@@ -84,12 +84,26 @@
       if(magnet!==nextMagnet){magnet?.classList.remove('ui-magnetic');magnet=nextMagnet}
       if(magnet){
         const r=magnet.getBoundingClientRect();
-        magnet.style.setProperty('--magnet-x',Math.max(-7,Math.min(7,(e.clientX-r.left-r.width/2)*.09))+'px');
-        magnet.style.setProperty('--magnet-y',Math.max(-5,Math.min(5,(e.clientY-r.top-r.height/2)*.14))+'px');magnet.classList.add('ui-magnetic');
+        magnet.style.setProperty('--magnet-x',Math.max(-12,Math.min(12,(e.clientX-r.left-r.width/2)*.22))+'px');
+        magnet.style.setProperty('--magnet-y',Math.max(-9,Math.min(9,(e.clientY-r.top-r.height/2)*.3))+'px');magnet.classList.add('ui-magnetic');
       }
     }
     document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!precise.matches||reduce.matches){resetMotion();return}point=e;if(!raf)raf=requestAnimationFrame(move)},{passive:true});
     document.addEventListener('pointerleave',resetMotion);window.addEventListener('blur',resetMotion);window.addEventListener('scroll',resetMotion,{passive:true});reduce.addEventListener('change',resetMotion);precise.addEventListener('change',resetMotion);
+    // Spotlight de página: o fundo escuro "ganha luz" onde o mouse está.
+    const spot=document.createElement('div');spot.className='ui-page-spot';spot.setAttribute('aria-hidden','true');document.body.prepend(spot);
+    let spotFrame=0,spotEvent=null;
+    document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!precise.matches||reduce.matches)return;spotEvent=e;if(!spotFrame)spotFrame=requestAnimationFrame(()=>{spotFrame=0;if(!spotEvent)return;spot.style.setProperty('--spot-x',spotEvent.clientX+'px');spot.style.setProperty('--spot-y',spotEvent.clientY+'px');spot.classList.add('is-on')})},{passive:true});
+    document.addEventListener('pointerleave',()=>spot.classList.remove('is-on'));
+    // Aviso de cookies: só cookies necessários existem hoje, então não há chaves falsas de "marketing".
+    try{
+      if(localStorage.getItem('paneleiro-cookie-notice')!=='ok'){
+        const bar=document.createElement('div');bar.className='ui-cookie';bar.setAttribute('role','region');bar.setAttribute('aria-label','Aviso de cookies');
+        bar.innerHTML='<p><strong>Cookies necessários.</strong> Usamos apenas o que mantém seu login e suas preferências. Sem publicidade e sem rastreamento opcional.</p><div><a href="/privacidade#cookies">Ver política</a><button type="button">Entendi</button></div>';
+        bar.querySelector('button').addEventListener('click',()=>{try{localStorage.setItem('paneleiro-cookie-notice','ok')}catch{}bar.remove()});
+        document.body.append(bar);
+      }
+    }catch{}
     const top=document.createElement('button');top.className='ui-back-top';top.type='button';top.textContent='↑';top.setAttribute('aria-label','Voltar ao topo');top.hidden=true;
     document.body.append(top);const updateTop=()=>{top.hidden=scrollY<500};updateTop();window.addEventListener('scroll',updateTop,{passive:true});
     top.addEventListener('click',()=>window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'}));
