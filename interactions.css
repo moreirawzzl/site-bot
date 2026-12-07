@@ -246,3 +246,9 @@ html.entry-lock .ui-cookie{display:none}
 
 html.entry-preparing body{visibility:hidden}
 html.entry-preparing{background:var(--bg,#080808)}
+:root .admin-page .admin-hero .admin-power .admin-led-button:first-child:not([aria-pressed=true]){background:linear-gradient(160deg,var(--surface-light),var(--surface));border-color:#73737355;color:var(--ink)}
+:root .admin-page .admin-hero .admin-power .admin-led-button:first-child[aria-pressed=true]{background:color-mix(in srgb,#39ff14 9%,var(--surface));border-color:#39ff14;color:var(--ink)}
+/* Strong readable skeleton, immediately visible without an intro. */
+.entry-cover.entry-loading{background:var(--bg);overflow:hidden}
+.entry-skeleton-real .entry-real-content{background:linear-gradient(105deg,var(--surface-light) 15%,color-mix(in srgb,var(--ink) 19%,var(--surface-light)) 48%,var(--surface-light) 80%);background-size:250% 100%;animation:ui-shimmer 1.35s linear infinite}
+@media(prefers-reduced-motion:reduce){.entry-skeleton-real .entry-real-content{animation:none}}

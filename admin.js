@@ -54,9 +54,19 @@ function groupCard(g,connected,open){
  if(g.leave_status==='failed'||g.leave_status==='expired')card.append(el('p','A última solicitação de saída não foi confirmada. Tente novamente.','admin-group-warning'));
  return card;
 }
+function renderPower(status,control,integration){
+ const fresh=integration?.fresh===true,p=status?.payload;
+ const state=!fresh?'unknown':p?.connection==='online'&&p.worker?'on':p?.connection==='stopped'&&!p.worker?'off':'waiting';
+ const panel=$('power-controls');panel.dataset.power=state;
+ panel.querySelector('[data-control=start]').setAttribute('aria-pressed',String(state==='on'));
+ panel.querySelector('[data-control=stop]').setAttribute('aria-pressed',String(state==='off'));
+ const requested=control?.running===true?'ON':control?.running===false?'OFF':null;
+ $('power-label').textContent=state==='on'?(requested==='OFF'?'Ligado · desligando…':'Ligado'):state==='off'?(requested==='ON'?'Desligado · ligando…':'Desligado'):state==='waiting'?'Aguardando conexão':'Sem sinal do agente';
+}
 function render(){
  if(!snapshot)return;
  const {status,control,groups,audit,integration}=snapshot,fresh=!!integration?.fresh,connected=fresh&&status?.payload?.connection==='online';
+ renderPower(status,control,integration);
  const ready=connected&&integration?.inventoryReady===true;const present=connected?groups.filter(g=>g.present===true):[];
  for(const [jid,job] of pendingLeave){if(!connected)continue;const g=present.find(g=>g.jid===jid);if(job.instance!==integration.instance||job.session!==status?.payload?.session){pendingLeave.delete(jid);PaneleiroUI.toast('Sessão do WhatsApp mudou. Confira o grupo novamente.','info')}else if(!g){pendingLeave.delete(jid);PaneleiroUI.toast('Grupo removido do inventário atual.','success')}else if(['failed','expired'].includes(g.leave_status)){pendingLeave.delete(jid);PaneleiroUI.toast('O WhatsApp não confirmou a saída.','error')}}
  for(const [jid,revision] of pendingPolicy){const g=present.find(g=>g.jid===jid);if(!g)pendingPolicy.delete(jid);else if(Number(g.settings_revision)>=revision&&syncState(g,connected)==='synced'){pendingPolicy.delete(jid);PaneleiroUI.toast('Alteração aplicada no bot.','success')}}
@@ -71,7 +81,7 @@ function render(){
  if(gs!==groupSignature){groupSignature=gs;const open=new Set([...$('groups').querySelectorAll('details[open]')].map(d=>d.closest('[data-jid]').dataset.jid));$('groups').replaceChildren(...filtered.map(g=>groupCard(g,connected,open.has(g.jid))));if(!filtered.length){const empty=el('div',undefined,'admin-group-empty');empty.append(el('strong',q?'Nenhum grupo encontrado':ready?'Nenhum grupo presente':'Sincronizando grupos'),el('p',q?'Tente outro nome.':ready?'A sessão atual não participa de nenhum grupo.':'Aguardando a confirmação dos grupos na sessão atual do WhatsApp.'));$('groups').append(empty)}}
  const as=JSON.stringify(audit);if(as!==auditSignature){auditSignature=as;$('audit').replaceChildren(...audit.map(a=>el('p',date(a.created_at)+' • '+a.action+(a.target?' • '+a.target:''))))}
 }
-function disableActions(){apiAvailable=false;document.querySelectorAll('[data-control],#groups button').forEach(b=>b.disabled=true)}
+function disableActions(){apiAvailable=false;renderPower(null,null,null);document.querySelectorAll('[data-control],#groups button').forEach(b=>b.disabled=true)}
 async function refresh(force=false){
  if(refreshing){if(!force)return;while(refreshing)await new Promise(r=>setTimeout(r,80));}
  refreshing=true;const done=snapshot?()=>{}:PaneleiroUI.loading('gate',2);
@@ -84,6 +94,6 @@ async function refresh(force=false){
   else{$('gate').hidden=false;$('dashboard').hidden=true;$('message').textContent=e.message;$('admin-retry').hidden=false;}
  }finally{done();refreshing=false}
 }
-document.querySelectorAll('[data-control]').forEach(b=>b.onclick=()=>action('control',{action:b.dataset.control},'Confirmar '+b.textContent+'?'));
+document.querySelectorAll('[data-control]').forEach(b=>b.onclick=()=>action('control',{action:b.dataset.control},'Confirmar '+b.getAttribute('aria-label')+'?'));
 $('reload').onclick=()=>refresh(true);$('admin-retry').onclick=()=>refresh(true);$('search-groups').oninput=()=>{if(apiAvailable)render()};
 window.addEventListener('online',()=>refresh());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});refresh();setInterval(()=>{if(document.visibilityState==='visible')refresh()},2500);
