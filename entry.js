@@ -1,8 +1,12 @@
 /* Handwritten Portuguese greeting. The name comes only from the authenticated same-origin session. */
 (()=>{
  'use strict';
+ // Block first paint only on pages with the pre-rendered opening shell.
+ const early=document.readyState==='loading';
+ if(early)document.documentElement.classList.add('entry-lock');
+ function start(){
  const key='paneleiro-entry-v5',query=new URLSearchParams(location.search);
- let stored='',played=false,skipped=false,screen=null,timers=[],siblings=[];
+ let stored='',played=false,skipped=false,screen=document.body.querySelector('.entry-initial')||null,timers=[],siblings=[];
  try{stored=sessionStorage.getItem(key)||''}catch{}
  let external=true;try{external=!document.referrer||new URL(document.referrer).origin!==location.origin}catch{}
  const nav=performance.getEntriesByType('navigation')[0]?.type;
@@ -27,7 +31,12 @@
    document.documentElement.classList.remove('entry-lock');
  }
  function cover(){
-   if(screen)return screen;
+   if(screen){
+     if(!siblings.length){siblings=[...document.body.children].filter(e=>e!==screen).map(e=>[e,e.inert]);for(const [e] of siblings)e.inert=true;}
+     screen.hidden=false;document.documentElement.classList.add('entry-lock');
+     const skip=screen.querySelector('.entry-skip');if(skip)skip.onclick=()=>{skipped=true;finish()};
+     return screen;
+   }
    screen=make('div','entry-cover');screen.setAttribute('role','region');screen.setAttribute('aria-label','Abertura do Paneleiro');
    const skip=make('button','entry-skip','Pular introdução');skip.type='button';skip.onclick=()=>{skipped=true;finish()};
    const inner=make('div','entry-stage');inner.setAttribute('aria-live','polite');screen.append(skip,inner);
@@ -43,7 +52,7 @@
    const hero=make('div','entry-skeleton-hero'),copy=make('div','entry-skeleton-copy');for(const cls of ['entry-sk entry-sk-short','entry-sk entry-sk-title','entry-sk entry-sk-title entry-sk-mid','entry-sk entry-sk-line','entry-sk entry-sk-line entry-sk-mid','entry-sk entry-sk-button'])copy.append(make('span',cls));
    hero.append(copy,make('div','entry-sk entry-sk-visual'));shell.append(hero);
    const cards=make('div','entry-skeleton-cards');for(let i=0;i<3;i++){const card=make('div','entry-skeleton-card');card.append(make('span','entry-sk entry-sk-logo'),make('span','entry-sk entry-sk-line'),make('span','entry-sk entry-sk-line entry-sk-mid'));cards.append(card)}shell.append(cards);
-   stage.append(shell);delay(finish,5000);
+   stage.append(shell);
  }
  // Original, monoline, handwritten letterforms: each path is a real pen stroke.
  // All of the phrase uses the same baseline and stroke weight, not two unrelated fonts.
@@ -137,34 +146,37 @@
    render(rest,hello.width+comma.width,2350,4330);
    return svg;
  }
+ function revealWhenReady(){
+   if(document.readyState==='complete'||!window.addEventListener){finish();return;}
+   if(screen)skeleton(screen.querySelector('.entry-stage'));
+   window.addEventListener('load',finish,{once:true});delay(finish,4500);
+ }
  function welcome(user,{force=false}={}){
    if(!user||typeof user!=='object'||played||(skipped&&!force)||(!eligible&&!force))return false;
    const first=String(user.displayName||user.username||'').trim().split(/\s+/u)[0];if(!first)return false;
    const name=Array.from(first.toLocaleLowerCase('pt-BR')).slice(0,26).join('').replace(/^\p{L}/u,c=>c.toLocaleUpperCase('pt-BR'));
    played=true;for(const timer of timers)clearTimeout(timer);timers=[];remember('user');
-   const root=cover(),stage=root.querySelector('.entry-stage');root.classList.add('entry-welcome');stage.replaceChildren();
+   const root=cover(),stage=root.querySelector('.entry-stage');root.classList.remove('entry-loading','entry-initial');root.classList.add('entry-welcome');stage.replaceChildren();
    // One SVG is centered as a whole, including the comma, with a single pen style.
    const phrase=handwriting(name);if(reduced.matches)phrase.classList.add('entry-pen-static');
    stage.append(phrase);
-   delay(()=>skeleton(stage),5000);
+   delay(revealWhenReady,reduced.matches?0:4450);
    return true;
  }
  function guest(){
-   if(!document.body.classList.contains('living-site')||stored||reduced.matches){finish();return;}
-   remember('guest');
-   const root=cover(),stage=root.querySelector('.entry-stage'),img=make('img','entry-guest-logo');img.src='/assets/favicon.svg';img.alt='';
-   stage.replaceChildren(img,make('strong','entry-guest-title','PANELEIRO'),make('span','entry-caption','CONECTANDO A CONVERSA'));
-   delay(finish,850);
+   remember('guest');revealWhenReady();
  }
  window.PaneleiroEntry={welcome,reset:()=>{played=false;skipped=false;remember('');finish()}};
- if(!eligible)return;
+ if(!eligible){finish();return;}
  // Cover initial paint only while checking an existing session. Never block indefinitely.
  const root=cover(),stage=root.querySelector('.entry-stage');
- stage.append(make('div','entry-pending-dot'));delay(()=>{if(!played)finish()},12000);
+ skeleton(stage);delay(()=>{if(!played)finish()},12000);
  fetch('/api/me',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(11000)}).then(r=>r.ok?r.json():null).then(data=>{
    if(!screen||played)return;
    for(const timer of timers)clearTimeout(timer);timers=[];
    if(data?.user&&welcome(data.user))return;
    guest();
  }).catch(()=>{if(!played)finish()});
+ }
+ if(early)document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

@@ -220,3 +220,14 @@ html.entry-lock .ui-page-spot{display:none}
 html.entry-lock .ui-cookie{display:none}
 @media(max-width:700px){.ui-cookie{left:12px;right:12px;bottom:70px;max-width:none}}
 @media(prefers-reduced-motion:reduce){.ui-cookie{animation:none}}
+
+/* Initial HTML skeleton prevents the completed page flashing before deferred initialization. */
+.entry-initial[hidden]{display:none}
+html.entry-lock .entry-initial[hidden]{display:grid}
+html.entry-lock body > :not(.entry-cover){visibility:hidden!important}
+html.entry-lock .entry-cover{visibility:visible!important}
+.entry-loading .entry-stage{display:grid;min-height:100vh;height:auto;align-content:start;padding:0}
+.entry-cover .entry-skeleton-header{padding-right:170px}
+:root .living-site .hero-free-cta{background:#25d366;color:#071e12;border-color:#25d366;box-shadow:0 8px 30px #25d36630;font-weight:800}
+:root .living-site .hero-free-cta:hover{background:#56e58b;border-color:#56e58b;color:#071e12}
+@media(max-width:640px){.entry-cover .entry-skeleton-header{padding-right:125px}}
