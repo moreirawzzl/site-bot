@@ -2,13 +2,13 @@
    The authenticated name comes only from the current same-origin session. */
 (()=>{
  'use strict';
- const key='paneleiro-entry-v3',query=new URLSearchParams(location.search);
+ const key='paneleiro-entry-v4',query=new URLSearchParams(location.search);
  let stored='',played=false,screen=null,timers=[],siblings=[];
  try{stored=sessionStorage.getItem(key)||''}catch{}
  let external=true;try{external=!document.referrer||new URL(document.referrer).origin!==location.origin}catch{}
  const nav=performance.getEntriesByType('navigation')[0]?.type;
  const loginReturn=query.get('welcome')==='1'||query.get('account')==='1'&&!query.has('adminLogin');
- const eligible=!stored||external||nav==='reload'||loginReturn;
+ const eligible=stored!=='user'||external||nav==='reload'||loginReturn;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function make(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
  function delay(fn,ms){timers.push(setTimeout(fn,ms))}
@@ -36,19 +36,21 @@
    const hero=make('div','entry-skeleton-hero'),copy=make('div','entry-skeleton-copy');for(const cls of ['entry-sk entry-sk-short','entry-sk entry-sk-title','entry-sk entry-sk-title entry-sk-mid','entry-sk entry-sk-line','entry-sk entry-sk-line entry-sk-mid','entry-sk entry-sk-button'])copy.append(make('span',cls));
    hero.append(copy,make('div','entry-sk entry-sk-visual'));shell.append(hero);
    const cards=make('div','entry-skeleton-cards');for(let i=0;i<3;i++){const card=make('div','entry-skeleton-card');card.append(make('span','entry-sk entry-sk-logo'),make('span','entry-sk entry-sk-line'),make('span','entry-sk entry-sk-line entry-sk-mid'));cards.append(card)}shell.append(cards);
-   stage.append(shell);delay(finish,2000);
+   stage.append(shell);delay(finish,5000);
  }
  function welcome(user,{force=false}={}){
    if(!user||typeof user!=='object'||played||(!eligible&&!force))return false;
    const name=String(user.displayName||user.username||'').trim().slice(0,80);if(!name)return false;
    played=true;for(const timer of timers)clearTimeout(timer);timers=[];remember('user');
    const root=cover(),stage=root.querySelector('.entry-stage');root.classList.add('entry-welcome');stage.replaceChildren();
-   const row=make('div','entry-hello-row'),logo=make('div','entry-hello-mark'),image=make('img','entry-hello-image');image.src='/assets/hello.svg';image.alt='Hello';
-   if(reduced.matches){logo.append(make('span','entry-static-hello','Hello'))}else logo.append(image);
-   const username=make('div','entry-user-name',name);username.setAttribute('aria-label','Bem-vindo, '+name);row.append(logo,username);
+   const row=make('div','entry-hello-row'),logo=make('div','entry-hello-mark'),image=make('img','entry-hello-image');image.src='/assets/hello.svg?v=4';image.alt='Hello';
+   const fallback=make('span','entry-static-hello','Hello');
+   if(reduced.matches){logo.append(fallback)}else {logo.append(image);image.onerror=()=>logo.replaceChildren(fallback);}
+
+   const username=make('div','entry-user-name',', '+name);username.setAttribute('aria-label','Bem-vindo, '+name);row.append(logo,username);
    stage.append(row,make('span','entry-caption','BEM-VINDO AO PANELEIRO'));
-   delay(()=>{if(screen)root.classList.add('entry-name-visible')},reduced.matches?0:2230);
-   delay(()=>skeleton(stage),reduced.matches?550:3450);
+   delay(()=>{if(screen)root.classList.add('entry-name-visible')},reduced.matches?0:2800);
+   delay(()=>skeleton(stage),5000);
    return true;
  }
  function guest(){
@@ -62,8 +64,8 @@
  if(!eligible)return;
  // Cover initial paint only while checking an existing session. Never block indefinitely.
  const root=cover(),stage=root.querySelector('.entry-stage');
- stage.append(make('div','entry-pending-dot'));delay(()=>{if(!played)finish()},4000);
- fetch('/api/me',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(3500)}).then(r=>r.ok?r.json():null).then(data=>{
+ stage.append(make('div','entry-pending-dot'));delay(()=>{if(!played)finish()},12000);
+ fetch('/api/me',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(11000)}).then(r=>r.ok?r.json():null).then(data=>{
    if(!screen||played)return;
    for(const timer of timers)clearTimeout(timer);timers=[];
    if(data?.user&&welcome(data.user))return;

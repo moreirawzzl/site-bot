@@ -21,13 +21,13 @@ async function run(user){
  function runTimer(ms){const found=[...timers.entries()].find(([_,v])=>v.ms===ms);assert.ok(found,'timer '+ms);timers.delete(found[0]);found[1].f()}
  return {body,main,html,runTimer,window,timers};
 }
-test('verified session displays original Hello then name, then skeleton for exactly two seconds',async()=>{
+test('verified session displays original Hello then name, then skeleton for exactly five seconds',async()=>{
  const x=await run({displayName:'Guilherme <texto>'});
  const cover=x.body.querySelector('.entry-cover'),stage=cover.querySelector('.entry-stage');
- assert.equal(stage.querySelector('.entry-hello-image').src,'/assets/hello.svg');
- assert.equal(stage.querySelector('.entry-user-name').textContent,'Guilherme <texto>');
- assert.equal(x.main.inert,true);x.runTimer(2230);assert.equal(cover.classList.contains('entry-name-visible'),true);
- x.runTimer(3450);assert.ok(stage.querySelector('.entry-skeleton'));x.runTimer(2000);
+ assert.equal(stage.querySelector('.entry-hello-image').src,'/assets/hello.svg?v=4');
+ assert.equal(stage.querySelector('.entry-user-name').textContent,', Guilherme <texto>');
+ assert.equal(x.main.inert,true);x.runTimer(2800);assert.equal(cover.classList.contains('entry-name-visible'),true);
+ x.runTimer(5000);assert.ok(stage.querySelector('.entry-skeleton'));x.runTimer(5000);
  assert.equal(cover.isConnected,false);assert.equal(x.main.inert,false);
 });
 test('guest does not receive personalized welcome',async()=>{

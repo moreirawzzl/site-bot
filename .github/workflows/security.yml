@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '42 7 * * 1'
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +22,7 @@ jobs:
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm run build
       - run: npm test
-      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --omit=dev --audit-level=moderate
   static-analysis:
     runs-on: ubuntu-latest
     timeout-minutes: 10

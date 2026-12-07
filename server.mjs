@@ -1,3 +1,6 @@
+import {maintenance} from './maintenance.mjs';
+import {privacyRoutes,acknowledge} from './privacy-api.mjs';
+import {apiGuard,eventFor} from './security-controls.mjs';
 import {oauthDestination,afterOAuth,adminLoginPage} from './auth-destination.mjs';
 import {profileRoutes} from './profile-api.mjs';
 import {partnerRoutes} from './partner-api.mjs';
@@ -39,16 +42,21 @@ async function googleStart(req,res){if(!googleEnabled)return redirect(res,'/?aut
 async function googleCallback(req,res,url){const state=url.searchParams.get('state')||'',code=url.searchParams.get('code')||'',stored=req.headers.cookie?.match(/(?:^|;\s*)paneleiro_oauth=([a-f0-9]{64})(?:;|$)/)?.[1];res.setHeader('Set-Cookie',oauthCookie('',0));if(!googleEnabled||!stored||state!==stored||!code||code.length>4096)return redirect(res,'/?authError=google');const {rows:[flow]}=await db.query('DELETE FROM web_oauth WHERE state_hash=$1 AND expires_at>now() RETURNING verifier',[hash(state)]);if(!flow)return redirect(res,'/?authError=google');try{const tokenResp=await fetch('https://oauth2.googleapis.com/token',{method:'POST',body:new URLSearchParams({code,client_id:googleId,client_secret:googleSecret,redirect_uri:APP_ORIGIN+'/api/auth/google/callback',grant_type:'authorization_code',code_verifier:flow.verifier}),signal:AbortSignal.timeout(8000),redirect:'error'});if(!tokenResp.ok)throw Error();const token=await tokenResp.json();if(typeof token.access_token!=='string')throw Error();const profileResp=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+token.access_token},signal:AbortSignal.timeout(8000),redirect:'error'});if(!profileResp.ok)throw Error();const p=await profileResp.json(),email=emailOf(p.email);if(p.email_verified!==true||!validEmail(email)||typeof p.sub!=='string'||!p.sub||p.sub.length>255)throw Error();const id=await tx(async c=>{await c.query('SELECT pg_advisory_xact_lock(hashtext($1))',['google:'+p.sub]);const {rows:[existing]}=await c.query('SELECT id FROM web_users WHERE google_sub=$1',[p.sub]);if(existing){if(typeof p.name==='string'&&p.name.trim())await c.query('UPDATE web_users SET full_name=$1 WHERE id=$2',[p.name.trim().slice(0,100),existing.id]);return existing.id;}const {rows:[collision]}=await c.query('SELECT id FROM web_users WHERE email=$1',[email]);if(collision)return null;const id=randomUUID(),username='google_'+randomBytes(8).toString('hex');await c.query('INSERT INTO web_users(id,email,username,full_name,password_hash,verified_at,google_sub) VALUES($1,$2,$3,$4,NULL,now(),$5)',[id,email,username,String(p.name||email.split('@')[0]).slice(0,100),p.sub]);return id;});if(!id)return redirect(res,'/?authError=existing');await sessionFor(res,id);const sessionCookie=res.getHeader('Set-Cookie');res.setHeader('Set-Cookie',[sessionCookie,oauthCookie('',0)]);return redirect(res,afterOAuth(state));}catch{return redirect(res,'/?authError=google');}}
 
 const dummy=await bcrypt.hash(randomBytes(32).toString('hex'),12);
-const staticFiles=new Map([['/perfil','profile.html'],['/profile.html','profile.html'],['/profile.js','profile.js'],['/profile.css','profile.css'],['/admin/operacoes','ops.html'],['/ops.html','ops.html'],['/ops.js','ops.js'],['/socio','partner.html'],['/partner.html','partner.html'],['/admin/socios','partner-admin.html'],['/partner-admin.html','partner-admin.html'],['/partner.js','partner.js'],['/partner-admin.js','partner-admin.js'],['/partner.css','partner.css'],['/assets/paneleiro-connect.mjs','paneleiro-connect.mjs'],['/','index.html'],['/index.html','index.html'],['/converse','converse.html'],['/converse.html','converse.html'],['/styles.css','styles.css'],['/script.js','script.js'],['/theme.js','theme.js'],['/entry.js','entry.js'],['/assets/hello.svg','assets/hello.svg'],['/feedback.js','feedback.js'],['/interactions.js','interactions.js'],['/interactions.css','interactions.css'],['/converse.css','converse.css'],['/converse.js','converse.js'],['/demo-cliente','demo-cliente.html'],['/demo-cliente.html','demo-cliente.html'],['/cliente','cliente.html'],['/cliente.html','cliente.html'],['/cliente.js','cliente.js'],['/cliente.css','cliente.css'],['/admin','admin.html'],['/admin.html','admin.html'],['/admin.js','admin.js'],['/admin.css','admin.css'],['/catalog.json','catalog.json'],['/assets/favicon.svg','assets/favicon.svg'],['/assets/paneleiro-banner.svg','assets/paneleiro-banner.svg']]);
+const staticFiles=new Map([['/privacidade','privacy.html'],['/privacy.html','privacy.html'],['/privacy.js','privacy.js'],['/privacy.css','privacy.css'],['/perfil','profile.html'],['/profile.html','profile.html'],['/profile.js','profile.js'],['/profile.css','profile.css'],['/admin/operacoes','ops.html'],['/ops.html','ops.html'],['/ops.js','ops.js'],['/socio','partner.html'],['/partner.html','partner.html'],['/admin/socios','partner-admin.html'],['/partner-admin.html','partner-admin.html'],['/partner.js','partner.js'],['/partner-admin.js','partner-admin.js'],['/partner.css','partner.css'],['/assets/paneleiro-connect.mjs','paneleiro-connect.mjs'],['/','index.html'],['/index.html','index.html'],['/converse','converse.html'],['/converse.html','converse.html'],['/styles.css','styles.css'],['/script.js','script.js'],['/theme.js','theme.js'],['/entry.js','entry.js'],['/assets/hello.svg','assets/hello.svg'],['/feedback.js','feedback.js'],['/interactions.js','interactions.js'],['/interactions.css','interactions.css'],['/converse.css','converse.css'],['/converse.js','converse.js'],['/demo-cliente','demo-cliente.html'],['/demo-cliente.html','demo-cliente.html'],['/cliente','cliente.html'],['/cliente.html','cliente.html'],['/cliente.js','cliente.js'],['/cliente.css','cliente.css'],['/admin','admin.html'],['/admin.html','admin.html'],['/admin.js','admin.js'],['/admin.css','admin.css'],['/catalog.json','catalog.json'],['/assets/favicon.svg','assets/favicon.svg'],['/assets/paneleiro-banner.svg','assets/paneleiro-banner.svg']]);
 const mime={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',json:'application/json',svg:'image/svg+xml'};
 export async function handle(req,res){
- res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
- const reply=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
+ res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'");
+ let routePath='';
+ const reply=(status,data)=>{const event=eventFor(routePath,status,req.method);if(routePath.startsWith('/api/')&&event)console.warn(JSON.stringify(event));if(status===429)res.setHeader('Retry-After','60');res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
  try{
- const requestUrl=new URL(req.url,APP_ORIGIN),path=requestUrl.pathname;
+ const requestUrl=new URL(req.url,APP_ORIGIN),path=requestUrl.pathname;routePath=path;
  if(path.startsWith('/api/'))res.setHeader('Cache-Control','no-store');
  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=()');
  if(origin.protocol==='https:')res.setHeader('Strict-Transport-Security','max-age=31536000');
+ const blocked=apiGuard(req,path,APP_ORIGIN);if(blocked)return reply(blocked,{error:blocked===403?'Origem não autorizada.':blocked===413?'Mensagem muito grande.':'Método inválido.'});
+ if(path==='/api/maintenance')return await maintenance({req,reply,db});
+ if(path.startsWith('/api/privacy/')){await rate('privacy-ip:'+clientIP(req),90,60);return await privacyRoutes({req,path,reply,db,user,body,rate});}
+ if(path.startsWith('/api/bridge/'))await rate('bridge-ip:'+clientIP(req),600,60);
  if(path.startsWith('/api/profile/')){await rate('profile-ip:'+clientIP(req),180,60);return await profileRoutes({req,path,reply,db,user,body,origin:APP_ORIGIN,rate});}
  if(path.startsWith('/api/partner/')){if(path!=='/api/partner/heartbeat'){if(!tokenFrom(req))return reply(403,{error:'Entre na sua conta.'});if(req.method==='POST'&&req.headers.origin!==APP_ORIGIN)return reply(403,{error:'Origem não autorizada.'});}await rate('partner-ip:'+clientIP(req),120,60);return await partnerRoutes({req,path,reply,db,user,body,origin:APP_ORIGIN,rate});}
  if(path.startsWith('/api/client/')||path.startsWith('/api/admin/')||path==='/api/bridge/poll'||path==='/api/bridge/member-access'||path==='/api/bridge/welcome'){
@@ -59,9 +67,9 @@ export async function handle(req,res){
  }
  return await adminRoutes({req,res,path,reply,db,user,body,origin:APP_ORIGIN,rate});
  }
- if(req.method==='GET'&&path==='/api/health'){await db.query('SELECT 1 FROM web_users LIMIT 1');return reply(200,{database:true,google:googleEnabled,email:emailEnabled});}
+ if(req.method==='GET'&&path==='/api/health'){await rate('health:'+clientIP(req),60,60);await db.query('SELECT 1 FROM web_users LIMIT 1');return reply(200,{database:true,google:googleEnabled,email:emailEnabled});}
  if(req.method==='GET'&&path==='/api/auth/google')return await googleStart(req,res);
- if(req.method==='GET'&&path==='/api/auth/google/callback')return await googleCallback(req,res,requestUrl);
+ if(req.method==='GET'&&path==='/api/auth/google/callback'){await rate('google-callback:'+clientIP(req),30,900);return await googleCallback(req,res,requestUrl);}
  if(req.method==='GET'&&staticFiles.has(path)){
  const file=staticFiles.get(path);
  if(['admin.html','partner-admin.html','cliente.html','admin.js','partner-admin.js','ops.html','ops.js'].includes(file)){
@@ -86,7 +94,7 @@ export async function handle(req,res){
  await rate('register:'+ip,5,3600);await rate('register-email:'+email,3,3600);
  const password=await bcrypt.hash(x.password,12),id=randomUUID();
  const result=await db.query('INSERT INTO web_users(id,email,username,full_name,password_hash) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING id',[id,email,username,full,password]);
- if(result.rowCount){try{await sendCode(id,email);}catch{return reply(200,{message:'Cadastro recebido. Entre com sua senha e solicite o reenvio do código.'});}}
+ if(result.rowCount){await acknowledge(db,id);try{await sendCode(id,email);}catch{return reply(200,{message:'Cadastro recebido. Entre com sua senha e solicite o reenvio do código.'});}}
  return reply(200,{message:'Se o cadastro foi aceito, entre com sua senha para confirmar o e-mail.'});
  }
  if(path==='/api/login'){
@@ -94,7 +102,7 @@ export async function handle(req,res){
  const {rows}=await db.query('SELECT id,password_hash FROM web_users WHERE email=$1 OR username=$1',[email]);const u=rows[0];
  const pw=typeof x.password==='string'&&Buffer.byteLength(x.password)<=72?x.password:'';
  if(!await bcrypt.compare(pw,u?.password_hash||dummy)||!u?.password_hash)throw fail(401,'Credenciais inválidas.');
- const token=randomBytes(32).toString('hex');await db.query("INSERT INTO web_sessions(token_hash,user_id,expires_at) VALUES($1,$2,now()+interval '30 days')",[hash(token),u.id]);res.setHeader('Set-Cookie',cookie(token));return reply(200,{ok:true});
+ const previous=tokenFrom(req);if(previous)await db.query('DELETE FROM web_sessions WHERE token_hash=$1',[hash(previous)]);await sessionFor(res,u.id);return reply(200,{ok:true});
  }
  if(path==='/api/password-reset/request'){
  if(!emailEnabled)throw fail(503,'Recuperação por e-mail temporariamente indisponível.');
@@ -108,6 +116,7 @@ export async function handle(req,res){
  const pw=await bcrypt.hash(x.newPassword,12);const ok=await tx(async c=>{const {rows:[account]}=await c.query('SELECT id FROM web_users WHERE email=$1 AND verified_at IS NOT NULL AND password_hash IS NOT NULL FOR UPDATE',[email]);if(!account)return false;const {rows:[v]}=await c.query('SELECT * FROM web_reset WHERE user_id=$1 FOR UPDATE',[account.id]);if(!v||v.expires_at<=new Date()||v.attempts>=5)return false;if(!timingSafeEqual(Buffer.from(v.digest,'hex'),Buffer.from(mac('reset:'+account.id+':'+x.code),'hex'))){await c.query('UPDATE web_reset SET attempts=attempts+1 WHERE user_id=$1',[account.id]);return false;}await c.query('UPDATE web_users SET password_hash=$1 WHERE id=$2',[pw,account.id]);await c.query('DELETE FROM web_reset WHERE user_id=$1',[account.id]);await c.query('DELETE FROM web_sessions WHERE user_id=$1',[account.id]);return true;});if(!ok)throw fail(400,'Código inválido ou expirado.');return reply(200,{ok:true});
  }
  const u=await user(req);if(!u)throw fail(401,'Entre na sua conta.');
+ if(path==='/api/logout-all'){await db.query('DELETE FROM web_sessions WHERE user_id=$1',[u.id]);res.setHeader('Set-Cookie',cookie('',0));return reply(200,{ok:true});}
  if(path==='/api/logout'){await db.query('DELETE FROM web_sessions WHERE token_hash=$1',[hash(tokenFrom(req))]);res.setHeader('Set-Cookie',cookie('',0));return reply(200,{ok:true});}
  if(path==='/api/resend'){await rate('resend:'+u.id,3,900);if(!u.verified_at){const {rows}=await db.query('SELECT email FROM web_users WHERE id=$1',[u.id]);await sendCode(u.id,rows[0].email);}return reply(200,{ok:true});}
  if(path==='/api/verify'){

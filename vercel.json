@@ -10,6 +10,10 @@
   },
   "rewrites": [
     {
+      "source": "/privacidade",
+      "destination": "/privacy.html"
+    },
+    {
       "source": "/admin/operacoes",
       "destination": "/api/dispatch?__page=admin/operacoes"
     },
@@ -92,7 +96,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'"
         },
         {
           "key": "Strict-Transport-Security",
@@ -143,6 +147,12 @@
       "source": "/partner.html",
       "destination": "/socio",
       "permanent": false
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/maintenance",
+      "schedule": "12 5 * * *"
     }
   ]
 }

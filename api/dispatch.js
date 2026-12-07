@@ -7,7 +7,7 @@ const allowed=new Set([
  'client/dashboard','client/settings','client/welcome','client/members',
  'admin/dashboard','admin/control','admin/group',
  'bridge/poll','bridge/welcome','bridge/member-access',
- 'health','me','login','register','logout','resend','verify','execute','password-reset/request','password-reset/confirm','auth/google','auth/google/callback'
+ 'privacy/me','privacy/export','privacy/request','privacy/ack','privacy/admin','logout-all','maintenance','health','me','login','register','logout','resend','verify','execute','password-reset/request','password-reset/confirm','auth/google','auth/google/callback'
 ]);
 export function resolveDispatch(raw){
  const url=new URL(raw,'http://localhost');
