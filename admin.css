@@ -9,3 +9,4 @@
 :root:not([data-theme=light]) :is(.metric,.admin-panel,.portal-card){background-color:var(--design-soft,var(--surface))}
 :is(.portal,.admin-page) button svg[stroke="currentColor"]{stroke-width:1.85}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+.integration-state{display:flex;align-items:center;gap:8px;font-weight:650;font-size:14px;margin:12px 0 4px}.integration-state::before{content:"";width:9px;height:9px;border-radius:50%;background:#e6ad64;flex:none}.integration-state[data-state=online]::before{background:#32c990;box-shadow:0 0 10px #32c99088}.integration-state[data-state=offline]::before{background:#f87189}.dashboard-sync{font-size:12px;color:var(--muted);margin:0 0 12px}

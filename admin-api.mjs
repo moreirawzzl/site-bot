@@ -83,9 +83,10 @@ export async function adminRoutes({req,path,reply,db,user,body,origin,rate}){
  if(path==='/api/admin/dashboard'&&req.method==='GET'){
   const {rows:[control]}=await db.query('SELECT running,revision,updated_at FROM bot_panel_control WHERE id=1');
   const {rows:[status]}=await db.query('SELECT payload,seen_at FROM bot_panel_status WHERE id=1');
-  const {rows:groups}=await db.query("SELECT g.*, (SELECT status FROM bot_panel_leave l WHERE l.jid=g.jid ORDER BY created_at DESC LIMIT 1) AS leave_status,CASE WHEN paused THEN 'paused' WHEN paid THEN 'paid' WHEN trial_end IS NULL THEN 'unassigned' WHEN trial_end>now() THEN 'trial' ELSE 'expired' END AS access FROM bot_panel_groups g ORDER BY commands DESC");
+  const {rows:groups}=await db.query("SELECT g.jid,g.name,g.commands,g.elapsed_ms,g.heavy,g.last_command,g.seen_at,g.present,g.trial_start,g.trial_end,g.paid,g.paused,g.client_email,g.client_plan,g.client_until,g.client_paused,g.settings_revision, (SELECT status FROM bot_panel_leave l WHERE l.jid=g.jid ORDER BY created_at DESC LIMIT 1) AS leave_status, (SELECT coalesce(jsonb_agg(jsonb_build_object('instance',p.instance,'revision',a.revision,'seen_at',a.seen_at)), '[]'::jsonb) FROM bot_panel_presence p LEFT JOIN bot_panel_policy_ack a ON a.jid=p.jid AND a.instance=p.instance WHERE p.jid=g.jid AND p.present) AS sync_acks,CASE WHEN paused OR client_paused THEN 'paused' WHEN client_plan='rent' AND (client_until IS NULL OR client_until<=now()) THEN 'expired' WHEN paid THEN 'paid' WHEN trial_end IS NULL THEN 'unassigned' WHEN trial_end>now() THEN 'trial' ELSE 'expired' END AS access FROM bot_panel_groups g ORDER BY commands DESC");
   const {rows:audit}=await db.query('SELECT action,target,created_at FROM bot_panel_audit ORDER BY id DESC LIMIT 30');
-  return reply(200,{control,status:status||null,groups,audit});
+  const serverTime=new Date().toISOString(),lastSeen=status?.seen_at?new Date(status.seen_at).getTime():0;const fresh=lastSeen>0&&Date.now()-lastSeen<90000;
+  return reply(200,{control,status:status||null,groups,audit,integration:{configured:/^[a-f0-9]{64}$/i.test(process.env.BOT_BRIDGE_SECRET||''),fresh,serverTime,lastSeen:status?.seen_at||null}});
  }
  if(req.method!=='POST'||req.headers.origin!==origin)return reply(403,{error:'Origem não autorizada.'});
  const x=await body(req);
@@ -95,7 +96,7 @@ export async function adminRoutes({req,path,reply,db,user,body,origin,rate}){
  if(path==='/api/admin/group'&&validJid(x.jid)&&['link','unlink'].includes(x.action)){
  const address=typeof x.email==='string'?x.email.trim().toLowerCase():'';
  if(x.action==='link'&&(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)||address.length>254||!['trial','rent','buy'].includes(x.plan)))return reply(400,{error:'E-mail ou plano inválido.'});
- const c=await db.connect();try{await c.query('BEGIN');const {rows:[g]}=await c.query('SELECT jid,client_email FROM bot_panel_groups WHERE jid=$1 FOR UPDATE',[x.jid]);if(!g){await c.query('ROLLBACK');return reply(404,{error:'Grupo não encontrado.'});}
+ const c=await db.connect();try{await c.query('BEGIN');const {rows:[g]}=await c.query('SELECT jid,client_email FROM bot_panel_groups WHERE jid=$1 AND present FOR UPDATE',[x.jid]);if(!g){await c.query('ROLLBACK');return reply(404,{error:'Grupo não encontrado.'});}
  if(x.action==='link'){const {rows:[account]}=await c.query('SELECT id FROM web_users WHERE lower(email)=$1 AND google_sub IS NOT NULL AND verified_at IS NOT NULL',[address]);if(!account){await c.query('ROLLBACK');return reply(400,{error:'O cliente deve primeiro entrar no site pelo Google.'});}
  await c.query("UPDATE bot_panel_groups SET client_email=$2,client_plan=$3,client_until=CASE WHEN $3='rent' THEN now()+interval '30 days' ELSE NULL END,client_paused=CASE WHEN client_email=$2 THEN client_paused ELSE false END,disabled_commands=CASE WHEN client_email=$2 THEN disabled_commands ELSE '{}' END,client_brand=CASE WHEN client_email=$2 THEN client_brand ELSE '{}' END,paid=$3<>'trial',paused=false,trial_start=CASE WHEN $3='trial' THEN now() ELSE NULL END,trial_end=CASE WHEN $3='trial' THEN now()+interval '5 days' ELSE NULL END WHERE jid=$1",[x.jid,address,x.plan]);}
  else await c.query("UPDATE bot_panel_groups SET client_email=NULL,client_plan=NULL,client_until=NULL,client_paused=false,disabled_commands='{}',client_brand='{}' WHERE jid=$1",[x.jid]);
@@ -109,7 +110,7 @@ export async function adminRoutes({req,path,reply,db,user,body,origin,rate}){
  }
  if(path==='/api/admin/group'&&validJid(x.jid)&&['trial','paid','pause','resume'].includes(x.action)){
   const updates={trial:"trial_start=now(),trial_end=now()+interval '5 days',paid=false,paused=false",paid:'paid=true,paused=false',pause:'paused=true',resume:'paused=false'};
-  const c=await db.connect();try{await c.query('BEGIN');const result=await c.query('UPDATE bot_panel_groups SET '+updates[x.action]+' WHERE jid=$1',[x.jid]);if(!result.rowCount){await c.query('ROLLBACK');return reply(404,{error:'Grupo não encontrado.'});}await c.query('INSERT INTO bot_panel_audit(actor,action,target) VALUES($1,$2,$3)',[u.id,x.action,x.jid]);await c.query('COMMIT');}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}return reply(200,{ok:true});
+  const c=await db.connect();try{await c.query('BEGIN');const result=await c.query('UPDATE bot_panel_groups SET '+updates[x.action]+',settings_revision=settings_revision+1 WHERE jid=$1 AND present',[x.jid]);if(!result.rowCount){await c.query('ROLLBACK');return reply(404,{error:'Grupo não encontrado.'});}await c.query('INSERT INTO bot_panel_audit(actor,action,target) VALUES($1,$2,$3)',[u.id,x.action,x.jid]);await c.query('COMMIT');}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}return reply(200,{ok:true});
  }
  return reply(404,{error:'Não encontrado.'});
 }
