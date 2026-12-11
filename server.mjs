@@ -139,7 +139,7 @@ export async function handle(req,res){
  return reply(status==='success'?200:503,{response,remaining,activeVelha:activeVelha(u.id)});
  }
  return reply(404,{error:'Não encontrado.'});
- }catch(e){if(!res.headersSent)reply(e.status||500,{error:e.status?e.message:'Erro interno. Tente novamente.'});else res.end();}
+ }catch(e){console.error('[API]',JSON.stringify({path:routePath,method:req.method,name:e?.name||'Error',code:e?.code||null,message:String(e?.message||'Erro interno').slice(0,240)}));if(!res.headersSent)reply(e.status||500,{error:e.status?e.message:'Erro interno. Tente novamente.'});else res.end();}
 }
 if(!process.env.VERCEL){
  const server=http.createServer(handle);
