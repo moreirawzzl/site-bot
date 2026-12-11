@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS bot_panel_policy_ack(jid text NOT NULL REFERENCES bot
 CREATE TABLE IF NOT EXISTS bot_panel_leave(id uuid PRIMARY KEY,jid text NOT NULL, status text NOT NULL DEFAULT 'pending',created_at timestamptz NOT NULL DEFAULT now(),finished_at timestamptz);
 ALTER TABLE bot_panel_leave ADD COLUMN IF NOT EXISTS instance text;
 ALTER TABLE bot_panel_leave ADD COLUMN IF NOT EXISTS session_key text;
-CREATE UNIQUE INDEX IF NOT EXISTS bot_panel_leave_pending ON bot_panel_leave(jid) WHERE status='pending';
+DROP INDEX IF EXISTS bot_panel_leave_pending;
+CREATE INDEX IF NOT EXISTS bot_panel_leave_lookup ON bot_panel_leave(jid,status,created_at);
 CREATE TABLE IF NOT EXISTS bot_panel_audit(id bigserial PRIMARY KEY,actor uuid,action text NOT NULL,target text,created_at timestamptz NOT NULL DEFAULT now());
 `;
 let initialized;function init(db){return initialized||(initialized=db.query(schema+accessSchema).catch(e=>{initialized=null;throw e;}));}
@@ -144,7 +145,7 @@ export async function adminRoutes({req,path,reply,db,user,body,origin,rate}){
  }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
  }
  if(path==='/api/admin/group'&&validJid(x.jid)&&x.action==='leave'){
- const c=await db.connect();try{await c.query('BEGIN');await c.query('SELECT pg_advisory_xact_lock(741003)');const {rows:[g]}=await c.query('SELECT present FROM bot_panel_groups WHERE jid=$1 AND '+activePresence()+' FOR UPDATE',[x.jid]);if(!g?.present){await c.query('ROLLBACK');return reply(409,{error:'Grupo não está detectado.'});}const job=await c.query("INSERT INTO bot_panel_leave(id,jid,instance,session_key) SELECT $1,$2,payload->>'instance',COALESCE(payload->>'session','legacy') FROM bot_panel_status s WHERE "+activeSession('s')+" ON CONFLICT DO NOTHING RETURNING id",[randomUUID(),x.jid]);if(job.rowCount)await c.query("INSERT INTO bot_panel_audit(actor,action,target) VALUES($1,'leave_requested',$2)",[u.id,x.jid]);await c.query('COMMIT');return reply(200,{ok:true});}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
+ const c=await db.connect();try{await c.query('BEGIN');await c.query('SELECT pg_advisory_xact_lock(741003)');const {rows:[g]}=await c.query('SELECT present FROM bot_panel_groups WHERE jid=$1 AND '+activePresence()+' FOR UPDATE',[x.jid]);if(!g?.present){await c.query('ROLLBACK');return reply(409,{error:'Grupo não está detectado.'});}const job=await c.query("INSERT INTO bot_panel_leave(id,jid,instance,session_key) SELECT $1,$2,payload->>'instance',COALESCE(payload->>'session','legacy') FROM bot_panel_status s WHERE "+activeSession('s')+" AND NOT EXISTS(SELECT 1 FROM bot_panel_leave l WHERE l.jid=$2 AND l.status='pending') ON CONFLICT DO NOTHING RETURNING id",[randomUUID(),x.jid]);if(job.rowCount)await c.query("INSERT INTO bot_panel_audit(actor,action,target) VALUES($1,'leave_requested',$2)",[u.id,x.jid]);await c.query('COMMIT');return reply(200,{ok:true});}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
  }
  if(path==='/api/admin/group'&&validJid(x.jid)&&['trial','paid','pause','resume'].includes(x.action)){
   const updates={trial:"trial_start=now(),trial_end=now()+interval '5 days',paid=false,paused=false",paid:'paid=true,paused=false',pause:'paused=true',resume:'paused=false'};
