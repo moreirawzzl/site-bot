@@ -45,6 +45,8 @@ test('dashboard denies anonymous and non-admin accounts; returns real integratio
  }
  const response=await request('/api/admin/dashboard');
  assert.equal(response.status,200);
+ assert.ok(calls.some(([sql])=>sql.includes('DROP INDEX IF EXISTS bot_panel_leave_pending')));
+ assert.ok(calls.some(([sql])=>sql.includes('CREATE INDEX IF NOT EXISTS bot_panel_leave_lookup')));
  assert.equal(response.data.integration.configured,true);
  assert.equal(response.data.integration.fresh,true);
  assert.equal(response.data.groups[0].sync_acks[0].revision,revision);
@@ -56,6 +58,7 @@ test('admin group action increments revision and bridge returns policy; unauthor
  }
  assert.equal(revision,before);
  assert.equal((await request('/api/admin/group',{method:'POST',input:{jid,action:'pause'}})).status,200);
+ assert.ok(calls.some(([sql])=>sql.includes('NOT EXISTS(SELECT 1 FROM bot_panel_leave l WHERE l.jid=$2 AND l.status=\\'pending\\')')));
  assert.equal(revision,before+1);
  assert.equal((await request('/api/bridge/poll',{method:'POST',headers:{authorization:'Bearer wrong'}})).status,401);
  const poll=await request('/api/bridge/poll',{method:'POST',headers:{authorization:'Bearer '+'a'.repeat(64)},input:{instance:'moreira',connection:'online',worker:true,groups:[],policyAcks:[{jid,revision}]}});
