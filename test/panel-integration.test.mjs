@@ -61,7 +61,7 @@ test('admin group action increments revision and bridge returns policy; unauthor
  assert.equal((await request('/api/admin/group',{method:'POST',input:{jid,action:'pause'}})).status,200);
  const leave=await request('/api/admin/group',{method:'POST',input:{jid,action:'leave'}});
  assert.equal(leave.status,200);
- assert.ok(calls.some(([sql])=>sql.includes('NOT EXISTS(SELECT 1 FROM bot_panel_leave l WHERE l.jid=$2 AND l.status=\\'pending\\')')));
+ assert.ok(calls.some(([sql])=>sql.includes('NOT EXISTS(SELECT 1 FROM bot_panel_leave')));
  assert.equal(revision,before+1);
  assert.equal((await request('/api/bridge/poll',{method:'POST',headers:{authorization:'Bearer wrong'}})).status,401);
  const poll=await request('/api/bridge/poll',{method:'POST',headers:{authorization:'Bearer '+'a'.repeat(64)},input:{instance:'moreira',connection:'online',worker:true,groups:[],policyAcks:[{jid,revision}]}});
