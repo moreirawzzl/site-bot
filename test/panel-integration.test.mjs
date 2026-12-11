@@ -10,6 +10,7 @@ const calls=[];let revision=4;let panelStatus={payload:{connection:'online',work
 const query=async(sql,args=[])=>{
  calls.push([sql,args]);
  if(sql.startsWith('SELECT running'))return {rows:[{running:true,revision:0}]};
+ if(sql.startsWith('SELECT present FROM bot_panel_groups'))return {rows:[{present:true}],rowCount:1};
  if(sql.startsWith('SELECT payload'))return {rows:[panelStatus]};
  if(sql.startsWith('INSERT INTO bot_panel_status')){panelStatus={payload:JSON.parse(args[0]),seen_at:new Date()};return {rows:[],rowCount:1};}
  if(sql.startsWith('SELECT g.jid'))return {rows:[{jid,present:true,settings_revision:revision,sync_acks:[{instance:'moreira',revision,seen_at:new Date()}]}]};
@@ -58,6 +59,8 @@ test('admin group action increments revision and bridge returns policy; unauthor
  }
  assert.equal(revision,before);
  assert.equal((await request('/api/admin/group',{method:'POST',input:{jid,action:'pause'}})).status,200);
+ const leave=await request('/api/admin/group',{method:'POST',input:{jid,action:'leave'}});
+ assert.equal(leave.status,200);
  assert.ok(calls.some(([sql])=>sql.includes('NOT EXISTS(SELECT 1 FROM bot_panel_leave l WHERE l.jid=$2 AND l.status=\\'pending\\')')));
  assert.equal(revision,before+1);
  assert.equal((await request('/api/bridge/poll',{method:'POST',headers:{authorization:'Bearer wrong'}})).status,401);
